@@ -1,0 +1,12 @@
+# Bigfoot: Off the Trail
+
+A wilderness puzzle adventure from Feather Rock Productions. Read clues in the style of Minesweeper, evade Ranger Mara Vale, and follow suspicious footprints home.
+
+Open `index.html` in a browser or serve the repository with `python3 -m http.server`. The game uses plain HTML, CSS, and JavaScript and has no build step.
+
+- **Story Mode** follows six national park chapters, from Shenandoah to Mount Rainier. Three sightings end a run. Unlocked chapters are saved in the current browser.
+- **Free Play** opens every park immediately, with fresh boards and unlimited sightings.
+- **Controls** Tap to reveal. Use Mark mode or right-click to flag a tile. On a keyboard, use Tab or the arrow keys to move focus, Enter or Space to activate, and M to mark.
+- **Goal** Connect your starting tile to the exit through revealed safe tiles. Numbers count hazards in all eight adjacent tiles, but routes connect horizontally or vertically. Each board has one safe-step hint.
+
+The adventure takes place in fictional versions of the parks. The art was created with image generation for this game.
