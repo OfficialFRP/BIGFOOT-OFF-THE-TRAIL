@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b17">
+<title>Bigfoot: Off the Trail</title>
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><button id="home" class="brand">OFF THE TRAIL</button><span>FEATHER ROCK PRODUCTIONS</span></header>
+<main>
+<section id="menu">
+<div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button></div></div></div>
+<div id="selection" hidden><h2 id="selection-title"></h2><div id="parks"></div></div>
+</section>
+<section id="game" hidden>
+<div class="mission" id="mission"><div><p class="eyebrow" id="chapter"></p><h1 id="park"></h1><p id="subtitle"></p></div></div>
+<div class="play">
+<div class="puzzle">
+<div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry">Restart</button></div>
+<p id="status" role="status"></p>
+<div id="board" aria-label="Trail puzzle"></div>
+<p class="rules"><strong>✦ Exit</strong> · Reveal a safe path to the exit using up, down, left, and right. Numbers count hazards in all eight surrounding tiles. Mark suspected hazards.</p>
+</div>
+<aside>
+<article class="field"><div class="portraits" id="portraits"></div><div><p class="eyebrow" id="speaker"></p><p id="story"></p><button class="aid" id="aid"></button></div></article>
+<article class="objective"><strong id="meter"></strong><p id="hazards"></p></article>
+</aside>
+</div>
+</section>
+</main>
+<dialog id="result"><h2 id="result-title"></h2><p id="result-text"></p><div class="actions"><button class="primary" id="again"></button><button id="parks-back">Park selection</button></div></dialog>
+</body>
+</html>
