@@ -9,11 +9,16 @@
 <script src="game.js" defer></script>
 </head>
 <body>
-<header><button id="home" class="brand">OFF THE TRAIL</button><span>FEATHER ROCK PRODUCTIONS</span></header>
+<header><button id="home" class="brand">OFF THE TRAIL</button><button id="save-switch" class="brand"></button></header>
 <main>
 <section id="menu">
-<div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button></div></div></div>
+<div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="credits-replay">Opening Credits</button></div></div></div>
 <div id="selection" hidden><h2 id="selection-title"></h2><div id="parks"></div></div>
+</section>
+<section id="journal" hidden>
+<h1>Achievements &amp; Skins</h1>
+<h2>Achievements</h2><div id="achievements" class="card-grid"></div>
+<h2>Bigfoot skins</h2><div id="skins" class="card-grid"></div>
 </section>
 <section id="game" hidden>
 <div class="mission" id="mission"><div><p class="eyebrow" id="chapter"></p><h1 id="park"></h1><p id="subtitle"></p></div></div>
@@ -31,6 +36,16 @@
 </div>
 </section>
 </main>
+<dialog id="credits" aria-labelledby="credits-title">
+<div class="credit-scene">
+<p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2>
+<a id="inspire-link" href="https://www.inspireclothing.art/" target="_blank" rel="noopener">Visit Team INSPIRE</a>
+<div class="actions"><button id="credit-next" class="primary">Next</button><button id="credit-skip">Skip</button></div>
+</div>
+</dialog>
+<dialog id="saves" aria-labelledby="saves-title">
+<h2 id="saves-title">Choose a save file</h2><div id="slots"></div>
+</dialog>
 <dialog id="result"><h2 id="result-title"></h2><p id="result-text"></p><div class="actions"><button class="primary" id="again"></button><button id="parks-back">Park selection</button></div></dialog>
 </body>
 </html>

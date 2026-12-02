@@ -28,15 +28,169 @@ const parks = [
 
 const $ = id => document.getElementById(id);
 let mode = 'story';
-let unlocked = 0;
+const skins = [
+  { id: 'bigfoot', name: 'Bigfoot', requirement: 'Available from the start' },
+  { id: 'snowman', name: 'Abominable Snowman', achievement: 'snow', requirement: 'Clear Yellowstone in Story Mode' },
+  { id: 'skunkape', name: 'Skunk Ape', achievement: 'tide', requirement: 'Clear Olympic in Story Mode' }
+];
+const achievements = [
+  { id: 'first', name: 'First Footprints', requirement: 'Clear your first Story chapter', earns: () => mode === 'story' },
+  { id: 'unseen', name: 'Gone Without a Trace', requirement: 'Clear a board without a sighting', earns: () => hits === 0 },
+  { id: 'friends', name: 'A Little Help', requirement: 'Clear a board after using an ally hint', earns: () => aidUsed },
+  { id: 'snow', name: 'Snow Tracks', requirement: 'Clear Yellowstone in Story Mode', earns: () => mode === 'story' && stage === 3 },
+  { id: 'tide', name: 'Swamp Stomper', requirement: 'Clear Olympic in Story Mode', earns: () => mode === 'story' && stage === 4 },
+  { id: 'home', name: 'Home at Last', requirement: 'Finish Story Mode', earns: () => mode === 'story' && stage === parks.length - 1 },
+  { id: 'wanderer', name: 'Weekend Wanderer', requirement: 'Clear three different parks in Free Play', earns: save => save.freeParks.length >= 3 }
+];
+
+const saveKey = 'bigfoot-save-files-v1';
+const emptySave = () => ({ unlocked: 0, storyParks: [], freeParks: [], achievements: [], skin: 'bigfoot' });
+const files = Array(3).fill(null);
 try {
-  unlocked = Math.max(0, Math.min(parks.length - 1, Number(localStorage.getItem('bigfoot-chapter')) || 0));
+  const stored = JSON.parse(localStorage.getItem(saveKey));
+  if (Array.isArray(stored)) {
+    for (let index = 0; index < files.length; index++) {
+      if (stored[index]) files[index] = { ...emptySave(), ...stored[index] };
+    }
+  } else {
+    const legacy = Number(localStorage.getItem('bigfoot-chapter'));
+    if (Number.isInteger(legacy) && legacy > 0) {
+      const unlocked = Math.min(legacy, parks.length - 1);
+      const earned = ['first'];
+      if (unlocked > 3) earned.push('snow');
+      if (unlocked > 4) earned.push('tide');
+      files[0] = {
+        ...emptySave(), unlocked, achievements: earned,
+        storyParks: Array.from({ length: unlocked }, (_, index) => index)
+      };
+    }
+  }
 } catch {}
+
+let slot = -1;
+const currentSave = () => files[slot];
+function persist() {
+  try { localStorage.setItem(saveKey, JSON.stringify(files)); } catch {}
+}
+
+function showSaves() {
+  $('slots').replaceChildren(...files.map((save, index) => {
+    const button = document.createElement('button');
+    const detail = document.createElement('small');
+    detail.textContent = save
+      ? `${save.storyParks.length} of ${parks.length} chapters cleared · ${save.achievements.length} achievements`
+      : 'Empty file';
+    button.append(`Save ${index + 1}`, detail);
+    button.onclick = () => {
+      slot = index;
+      files[index] ??= emptySave();
+      persist();
+      $('save-switch').textContent = `Save ${index + 1}`;
+      $('saves').close();
+      home();
+    };
+    return button;
+  }));
+  $('saves').showModal();
+}
+
+function home() {
+  $('game').hidden = true;
+  $('journal').hidden = true;
+  $('menu').hidden = false;
+  $('selection').hidden = true;
+  window.scrollTo(0, 0);
+}
+
+function canEquip(skin) {
+  return !skin.achievement || currentSave().achievements.includes(skin.achievement);
+}
+
+function showJournal() {
+  $('menu').hidden = true;
+  $('game').hidden = true;
+  $('journal').hidden = false;
+  $('achievements').replaceChildren(...achievements.map(item => {
+    const card = document.createElement('article');
+    const title = document.createElement('strong');
+    const detail = document.createElement('p');
+    const state = document.createElement('span');
+    card.className = 'collection-card';
+    title.textContent = item.name;
+    detail.textContent = item.requirement;
+    state.textContent = currentSave().achievements.includes(item.id) ? 'Unlocked' : 'Locked';
+    card.append(title, detail, state);
+    return card;
+  }));
+  $('skins').replaceChildren(...skins.map(skin => {
+    const card = document.createElement('article');
+    const img = document.createElement('img');
+    const title = document.createElement('strong');
+    const detail = document.createElement('p');
+    const button = document.createElement('button');
+    const equipped = currentSave().skin === skin.id;
+    card.className = 'collection-card skin-card';
+    img.src = `assets/${skin.id}.webp`;
+    img.alt = skin.name;
+    title.textContent = skin.name;
+    detail.textContent = skin.requirement;
+    button.textContent = equipped ? 'Equipped' : canEquip(skin) ? 'Equip' : 'Locked';
+    button.setAttribute('aria-label', `${button.textContent} ${skin.name}`);
+    button.disabled = equipped || !canEquip(skin);
+    button.onclick = () => {
+      currentSave().skin = skin.id;
+      persist();
+      showJournal();
+    };
+    card.append(img, title, detail, button);
+    return card;
+  }));
+}
+
+const creditCards = [
+  ['PRESENTS', 'Feather Rock Productions'],
+  ['IN ASSOCIATION WITH', 'Team INSPIRE']
+];
+let creditIndex = 0;
+let creditTimer;
+let firstCredits = true;
+
+function closeCredits() {
+  clearTimeout(creditTimer);
+  $('credits').close();
+  if (firstCredits) {
+    firstCredits = false;
+    showSaves();
+  }
+}
+function renderCredit() {
+  clearTimeout(creditTimer);
+  const [label, title] = creditCards[creditIndex];
+  $('credits-label').textContent = label;
+  $('credits-title').textContent = title;
+  $('inspire-link').hidden = creditIndex === 0;
+  $('credit-next').textContent = creditIndex === 0 ? 'Next' : 'Continue';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    creditTimer = setTimeout(advanceCredit, 5500);
+  }
+}
+function advanceCredit() {
+  creditIndex++;
+  if (creditIndex === creditCards.length) closeCredits();
+  else renderCredit();
+}
+function openCredits() {
+  creditIndex = 0;
+  $('credits').showModal();
+  renderCredit();
+}
+
 let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, aidUsed, route, connected;
 const limit = () => mode === 'story' ? 3 : Infinity;
 
 function selection(nextMode) {
   mode = nextMode;
+  $('journal').hidden = true;
   $('menu').hidden = false;
   $('game').hidden = true;
   $('selection').hidden = false;
@@ -45,7 +199,7 @@ function selection(nextMode) {
     const button = document.createElement('button');
     button.className = 'park-card';
     button.style.backgroundImage = `linear-gradient(0deg,#0a170ff0,#0a170f34),url('assets/park-${index}.webp')`;
-    button.disabled = mode === 'story' && index > unlocked;
+    button.disabled = mode === 'story' && index > currentSave().unlocked;
     const subtitle = document.createElement('small');
     subtitle.textContent = button.disabled ? 'Locked' : mode === 'story' ? park.title : `${park.size} × ${park.size} · Unlimited sightings`;
     button.append(park.name, subtitle);
@@ -192,12 +346,24 @@ function checkResult() {
 function finish(won) {
   ended = true;
   const finalChapter = stage === parks.length - 1;
-  if (won && mode === 'story') {
-    unlocked = Math.max(unlocked, Math.min(stage + 1, parks.length - 1));
-    try { localStorage.setItem('bigfoot-chapter', String(unlocked)); } catch {}
+  const earned = [];
+  if (won) {
+    const save = currentSave();
+    const cleared = mode === 'story' ? save.storyParks : save.freeParks;
+    if (!cleared.includes(stage)) cleared.push(stage);
+    if (mode === 'story') save.unlocked = Math.max(save.unlocked, Math.min(stage + 1, parks.length - 1));
+    for (const item of achievements) {
+      if (!save.achievements.includes(item.id) && item.earns(save)) {
+        save.achievements.push(item.id);
+        const skin = skins.find(option => option.achievement === item.id);
+        earned.push(skin ? `${item.name} and the ${skin.name} skin` : item.name);
+      }
+    }
+    persist();
   }
   $('result-title').textContent = won ? finalChapter && mode === 'story' ? 'Home at last' : 'You made it through' : 'The rangers closed in';
   $('result-text').textContent = won ? mode === 'story' ? level.end : 'Your safe route is complete.' : 'Try another route and watch the numbered clues.';
+  if (earned.length) $('result-text').textContent += ` Unlocked: ${earned.join(', ')}.`;
   $('again').textContent = won && mode === 'story' && !finalChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
   $('again').onclick = () => {
     $('result').close();
@@ -238,10 +404,12 @@ function launch(index) {
   $('speaker').textContent = mode === 'story' ? 'ON THE TRAIL' : 'TRAIL GUIDE';
   $('story').textContent = mode === 'story' ? level.story : 'All parks are open. Take your time and follow the numbered clues to the exit.';
   $('aid').textContent = mode === 'story' ? level.aid : 'Reveal one safe step';
-  $('portraits').replaceChildren(...level.allies.map(name => {
+  const skin = skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
+  $('board').style.setProperty('--player-image', `url('assets/${skin.id}.webp')`);
+  $('portraits').replaceChildren(...['bigfoot', ...level.allies.filter(name => name !== 'bigfoot')].map(name => {
     const sprite = document.createElement('img');
-    sprite.src = `assets/${name}.webp`;
-    sprite.alt = { nessie: 'Loch Ness Monster', alien: 'Green alien', bigfoot: 'Bigfoot' }[name] || name;
+    sprite.src = `assets/${name === 'bigfoot' ? skin.id : name}.webp`;
+    sprite.alt = { nessie: 'Loch Ness Monster', alien: 'Green alien', bigfoot: skin.name }[name] || name;
     return sprite;
   }));
   $('status').textContent = 'Connect Bigfoot’s starting tile to the exit.';
@@ -273,12 +441,19 @@ function launch(index) {
 
 $('campaign').onclick = () => selection('story');
 $('free').onclick = () => selection('free');
-$('home').onclick = () => {
-  $('game').hidden = true;
-  $('menu').hidden = false;
-  $('selection').hidden = true;
-  window.scrollTo(0, 0);
-};
+$('home').onclick = home;
+$('save-switch').onclick = showSaves;
+$('collection').onclick = showJournal;
+$('credits-replay').onclick = openCredits;
+$('credit-next').onclick = advanceCredit;
+$('credit-skip').onclick = closeCredits;
+$('credits').addEventListener('cancel', event => {
+  event.preventDefault();
+  closeCredits();
+});
+$('saves').addEventListener('cancel', event => {
+  if (slot < 0) event.preventDefault();
+});
 $('parks-back').onclick = () => {
   $('result').close();
   selection(mode);
@@ -297,3 +472,5 @@ $('aid').onclick = () => {
   render();
   checkResult();
 };
+
+openCredits();

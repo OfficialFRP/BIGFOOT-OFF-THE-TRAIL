@@ -4,8 +4,9 @@ A wilderness puzzle adventure from Feather Rock Productions. Read clues in the s
 
 Open `index.html` in a browser or serve the repository with `python3 -m http.server`. The game uses plain HTML, CSS, and JavaScript and has no build step.
 
-- **Story Mode** follows six national park chapters, from Shenandoah to Mount Rainier. Three sightings end a run. Unlocked chapters are saved in the current browser.
+- **Story Mode** follows six national park chapters, from Shenandoah to Mount Rainier. Three sightings end a run. Each of the three browser-local save files tracks chapter progress, achievements, and equipped skin.
 - **Free Play** opens every park immediately, with fresh boards and unlimited sightings.
+- **Skins** Clear Yellowstone in Story Mode for the Abominable Snowman and Olympic for the Skunk Ape. Equip them under Achievements & Skins.
 - **Controls** Tap to reveal. Use Mark mode or right-click to flag a tile. On a keyboard, use Tab or the arrow keys to move focus, Enter or Space to activate, and M to mark.
 - **Goal** Connect your starting tile to the exit through revealed safe tiles. Numbers count hazards in all eight adjacent tiles, but routes connect horizontally or vertically. Each board has one safe-step hint.
 

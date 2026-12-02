@@ -47,3 +47,18 @@ button:focus-visible{outline:3px solid #ffdb95;outline-offset:2px;z-index:1}
 dialog{max-width:410px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--green);color:var(--paper);padding:20px}
 dialog::backdrop{background:#07110edb}
 @media(max-width:680px){main{padding:10px 12px 24px}.play{display:flex;flex-direction:column;gap:8px}.mission{min-height:104px;padding:8px 12px}.mission .eyebrow{font-size:.65rem}.mission h1{margin:5px 0}.hero{min-height:440px;background-position:61% center}.hero h1{font-size:clamp(2.7rem,12vw,4.4rem)}.toolbar button{flex:1}header span{font-size:.54rem}.rules{margin:8px 0}.field{grid-template-columns:auto 1fr}}
+#save-switch{color:var(--gold)}
+#slots{display:grid;gap:8px}
+#slots button{text-align:left}
+#slots small{display:block;color:var(--muted);margin-top:3px}
+#credits{padding:0;width:min(640px,calc(100% - 28px));max-width:none}
+.credit-scene{min-height:330px;padding:28px;display:grid;place-content:center;text-align:center;background:linear-gradient(#081610bd,#081610df),url('assets/hero.webp') center/cover}
+.credit-scene h2{font:800 clamp(1.85rem,7vw,3.8rem)/1.05 Georgia,serif;margin:8px 0 16px}
+.credit-scene a{color:var(--gold);margin-bottom:14px}
+.credit-scene .actions{justify-content:center}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.collection-card{display:grid;align-content:start;gap:8px;padding:14px;background:var(--green);border:1px solid var(--line);border-radius:10px}
+.collection-card p{margin:0;color:var(--muted)}
+.collection-card span{color:var(--gold);font-size:.85rem}
+.skin-card img{width:100%;height:160px;object-fit:contain;background:#101722;border-radius:8px}
+.tile.start{background-image:linear-gradient(#06110b52,#06110b94),var(--player-image);background-position:center;background-size:cover;text-shadow:0 1px 3px #000,0 0 5px #000}
