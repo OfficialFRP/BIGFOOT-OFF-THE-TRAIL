@@ -10,6 +10,7 @@ Open `index.html` in a browser or serve the repository with `python3 -m http.ser
 - **Save names** Enter or edit a name in the save picker and select Start or Load. Saves named `KING JAK` or `QUEEN MARY` have access to all chapters, achievements, skins, and bonus replays.
 - **Skins** Clear Yellowstone in Story Mode for the Abominable Snowman and Olympic for the Skunk Ape. Equip them under Achievements & Skins.
 - **Controls** Tap to reveal. Use Mark mode or right-click to flag a tile. On a keyboard, use Tab or the arrow keys to move focus, Enter or Space to activate, M to mark, and R to restart the current level, and E to end the current game and return to the main menu.
+- **Privileged shortcut** Press K on a `QUEEN MARY` or `KING JAK` save to record the current level as cleared and advance to the next park. On the final park, Story Mode shows its ending and Free Play returns to park selection.
 - **Goal** Reveal every safe tile and mark each untriggered trap. Numbers count bear traps in all eight adjacent tiles. The timer starts with your first tap on Bigfoot and stops when you win or are captured. Each board has three optional hints. Safe reveals one tile at a time.
 
 The adventure takes place in fictional versions of the parks. The art was created with image generation for this game.
