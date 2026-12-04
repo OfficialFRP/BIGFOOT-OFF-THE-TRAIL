@@ -112,7 +112,6 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 @media(max-width:680px){
   main{padding-inline:8px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
   header{height:48px;padding-inline:12px}
-  #menu:has(#selection:not([hidden])) .hero{display:none}
   .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero .actions button{padding-inline:8px}
   .mission{min-height:80px}
@@ -187,3 +186,11 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
   #field-guide[data-view="cryptids"] .collection-card{padding:10px}
   .cryptid-card img{height:110px}
 }
+
+#selection{width:min(620px,calc(100% - 22px));max-width:none}
+#selection h2{margin-top:0;padding-right:52px}
+#board:not(.playing) .tile:disabled:not(.blocked){opacity:1}
+#board:not(.playing) .tile.start{border:2px solid var(--gold);box-shadow:0 0 0 1px #191f16,0 0 9px #f2c681a0}
+.tile.open,.tile.blocked,.tile:disabled{cursor:default}
+.tile.dead,.tile.dead:hover{background:#15261e35;border-color:#81996765;box-shadow:none}
+.tile.dead.connected,.tile.dead.connected:hover{background:#64825252;border-color:#93ab7690}

@@ -13,7 +13,7 @@
 <main>
 <section id="menu">
 <div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
-<div id="selection" hidden><div class="panel-nav"><button id="selection-back">Back</button><button id="selection-x" class="close-window" aria-label="Close park selection">×</button></div><h2 id="selection-title"></h2><div id="parks"></div></div>
+
 </section>
 <section id="journal" hidden>
 <div class="panel-nav"><button id="journal-back">Back</button><button id="journal-x" class="close-window" aria-label="Close achievements and skins">×</button></div>
@@ -44,6 +44,11 @@
 </div>
 </section>
 </main>
+<dialog id="selection" aria-labelledby="selection-title">
+<button id="selection-x" class="close-window" aria-label="Close level selection">×</button>
+<h2 id="selection-title"></h2>
+<div id="parks"></div>
+</dialog>
 <dialog id="credits" aria-labelledby="credits-title">
 <div id="credit-scene" class="credit-scene">
 <img id="credit-overlook" src="assets/credits-overlook.webp" alt="" hidden>

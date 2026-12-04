@@ -407,7 +407,7 @@ function home() {
   $('journal').hidden = true;
   $('field-guide').hidden = true;
   $('menu').hidden = false;
-  $('selection').hidden = true;
+  if ($('selection').open) $('selection').close();
   window.scrollTo(0, 0);
 }
 
@@ -511,12 +511,8 @@ let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, aidU
 const limit = () => mode === 'story' ? 3 : Infinity;
 
 function selection(nextMode) {
+  home();
   mode = nextMode;
-  $('journal').hidden = true;
-  $('field-guide').hidden = true;
-  $('menu').hidden = false;
-  $('game').hidden = true;
-  $('selection').hidden = false;
   $('selection-title').textContent = mode === 'story' ? 'Story chapters' : 'Free Play · Choose a park';
   $('parks').replaceChildren(...parks.map((park, index) => {
     const button = document.createElement('button');
@@ -529,7 +525,7 @@ function selection(nextMode) {
     button.onclick = () => launch(index);
     return button;
   }));
-  $('selection').scrollIntoView({ block: 'nearest' });
+  $('selection').showModal();
 }
 
 function neighbors(index, diagonal = false) {
@@ -601,7 +597,7 @@ function openTile(index) {
 }
 
 function updatePath() {
-  const queue = [start];
+  const queue = tiles[start].open ? [start] : [];
   connected = new Set(queue);
   for (const index of queue) {
     for (const i of neighbors(index)) {
@@ -614,13 +610,17 @@ function updatePath() {
 
 function render() {
   updatePath();
+  const started = tiles[start].open;
+  $('board').classList.toggle('playing', started);
+  $('flag').disabled = !started;
   tiles.forEach((tile, index) => {
     const button = buttons[index];
     const role = index === start ? 'start' : index === exit ? 'exit' : tile.cache ? 'cache' : '';
-    button.className = ['tile', role, tile.blocked && 'blocked', tile.open && 'open', tile.marked && 'marked',
+    const dead = tile.open && !role && !tile.count && !tile.danger;
+    button.className = ['tile', role, tile.blocked && 'blocked', tile.open && 'open', tile.marked && 'marked', dead && 'dead',
       tile.open && tile.danger && 'hit', connected.has(index) && 'connected'].filter(Boolean).join(' ');
     let glyph = role === 'exit' ? '✦' : tile.cache ? '◎' : '';
-    let label = role === 'exit' ? 'Exit, covered' : tile.cache ? 'Crop circle, covered' : 'Covered';
+    let label = role === 'start' ? 'Bigfoot, start round' : role === 'exit' ? 'Exit, covered' : tile.cache ? 'Crop circle, covered' : 'Covered';
     if (tile.blocked) {
       glyph = level.tide ? '◉' : '≋';
       label = level.obstacle;
@@ -634,16 +634,23 @@ function render() {
     button.textContent = glyph;
     button.dataset.count = tile.open && !tile.danger ? tile.count : '';
     button.setAttribute('aria-label', `Row ${Math.floor(index / width) + 1}, column ${index % width + 1}. ${label}`);
-    button.disabled = Boolean(tile.blocked);
+    button.disabled = Boolean(tile.blocked || (!started && index !== start));
   });
   $('meter').textContent = mode === 'story' ? `Sightings ${hits} / 3` : `Sightings ${hits} · Unlimited`;
   $('hazards').textContent = `${tiles.filter(tile => tile.danger).length} bear traps · ${tiles.filter(tile => tile.marked).length} marked`;
-  $('aid').disabled = aidUsed || ended;
+  $('aid').disabled = !started || aidUsed || ended;
 }
 
 function act(index, mark = marking) {
   const tile = tiles[index];
   if ($('conversation').open || ended || tile.open || tile.blocked) return;
+  if (!tiles[start].open) {
+    if (index !== start || mark) return;
+    tile.open = true;
+    $('status').textContent = 'Connect Bigfoot’s starting tile to the exit.';
+    render();
+    return;
+  }
   if (mark) {
     tile.marked = !tile.marked;
     $('status').textContent = tile.marked ? 'Suspicious spot marked.' : 'Marker removed.';
@@ -730,13 +737,7 @@ function launch(index, arrival = true) {
   aidUsed = false;
   setMark(false);
   generate();
-  openTile(start);
-  updatePath();
-  while (connected.has(exit)) {
-    generate();
-    openTile(start);
-    updatePath();
-  }
+  if ($('selection').open) $('selection').close();
   $('menu').hidden = true;
   $('game').hidden = false;
   $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/park-${index}.webp')`;
@@ -756,7 +757,7 @@ function launch(index, arrival = true) {
     sprite.alt = { nessie: 'Loch Ness Monster', alien: 'Green alien', bigfoot: skin.name }[name] || name;
     return sprite;
   }));
-  $('status').textContent = 'Connect Bigfoot’s starting tile to the exit.';
+  $('status').textContent = 'Tap or click Bigfoot to start the round.';
   $('board').style.gridTemplateColumns = `repeat(${width}, minmax(0, 1fr))`;
   buttons = tiles.map(tile => {
     const button = document.createElement('button');
@@ -787,7 +788,8 @@ function launch(index, arrival = true) {
 $('campaign').onclick = () => selection('story');
 $('free').onclick = () => selection('free');
 $('home').onclick = home;
-for (const id of ['selection-back', 'selection-x', 'journal-back', 'journal-x', 'guide-back', 'guide-x']) {
+$('selection-x').onclick = () => $('selection').close();
+for (const id of ['journal-back', 'journal-x', 'guide-back', 'guide-x']) {
   $(id).onclick = home;
 }
 $('cryptids-open').onclick = () => showGuide(false);
@@ -902,7 +904,7 @@ function navigate(step, vertical = false) {
   else if ($('result').open) cycleOptions('result-options', step);
   else if (!$('field-guide').hidden) cycleOptions('field-guide', step);
   else if (!$('journal').hidden) cycleOptions('journal', step);
-  else if (!$('selection').hidden) cycleOptions('parks', step);
+  else if ($('selection').open) cycleOptions('parks', step);
   else if (!$('menu').hidden) cycleOptions('menu-options', step);
   else return false;
   return true;
@@ -960,6 +962,7 @@ $('conversation').addEventListener('cancel', event => {
 $('boots').onclick = () => setMark(false);
 $('flag').onclick = () => setMark(true);
 $('aid').onclick = () => {
+  if (!tiles[start].open) return;
   const next = route.find(index => !tiles[index].open);
   if (next === undefined) return;
   aidUsed = true;

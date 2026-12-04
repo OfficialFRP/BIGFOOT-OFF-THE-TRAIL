@@ -21,3 +21,5 @@ Use Bonus Material → Story Board to read the arrival and departure slides for 
 Story Board’s View All starts at the first slide and runs through every currently unlocked chapter. Select a creature in Cryptids to read more about its folklore and role in the game.
 
 On phones, use the Reveal and Mark buttons above the board. Tap the dialogue artwork to continue, swipe left to advance, or swipe right to go back.
+
+Choose a park from the Story Mode or Free Play popup. Every board starts covered. Tap or click Bigfoot to begin.
