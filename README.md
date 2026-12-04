@@ -9,9 +9,9 @@ Open `index.html` in a browser or serve the repository with `python3 -m http.ser
 - **Conversations** Story chapters have illustrated arrival and departure scenes. Use Talk to replay the arrival scene during a chapter.
 - **Save names** Enter or edit a name in the save picker and select Start or Load. A save named `KING JAK` has access to all chapters, achievements, skins, and bonus replays.
 - **Skins** Clear Yellowstone in Story Mode for the Abominable Snowman and Olympic for the Skunk Ape. Equip them under Achievements & Skins.
-- **Controls** Tap to reveal. Use Mark mode or right-click to flag a tile. On a keyboard, use Tab or the arrow keys to move focus, Enter or Space to activate, M to mark, and R to restart the current level.
+- **Controls** Tap to reveal. Use Mark mode or right-click to flag a tile. On a keyboard, use Tab or the arrow keys to move focus, Enter or Space to activate, M to mark, and R to restart the current level, and E to end the current game and return to the main menu.
 - **Goal** Connect your starting tile to the exit through revealed safe tiles. Numbers count bear traps in all eight adjacent tiles, but routes connect horizontally or vertically. Each board has one safe-step hint.
 
 The adventure takes place in fictional versions of the parks. The art was created with image generation for this game.
 
-The Cryptids guide links to the folklore sources behind the cast. Clear chapters to unlock their scene replays in Bonus Material.
+The Cryptids guide links to the folklore sources behind the cast. Bonus Material includes National Park Service history and nature notes for all six parks. Clear chapters to unlock their scene replays there.

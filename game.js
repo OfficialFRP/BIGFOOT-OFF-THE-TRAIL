@@ -111,6 +111,7 @@ function showSaves() {
   }));
   $('save-x').hidden = slot < 0;
   $('save-home').hidden = slot < 0;
+  $('save-resume').hidden = slot < 0;
   $('saves').showModal();
 }
 
@@ -213,12 +214,45 @@ const cryptids = [
   ['cub', 'Little Foot', 'Bigfoot’s child is an original character created for Off the Trail. The little footprints and trail signs lead Bigfoot home.']
 ];
 
+const parkNotes = {
+  Shenandoah: {
+    description: 'Shenandoah protects a long stretch of Virginia’s Blue Ridge Mountains. It became a national park in 1935, and President Franklin D. Roosevelt dedicated it the next year.',
+    fact: 'Skyline Drive follows the ridge for 105 miles, and roughly 101 miles of the Appalachian Trail pass through the park.',
+    source: 'https://www.nps.gov/shen/learn/management/statistics.htm'
+  },
+  'Big Bend': {
+    description: 'In far west Texas, the Rio Grande bends around a landscape of desert, canyons, and mountains. Texas set aside the first land as a state park in 1933, and Big Bend became a national park in 1944.',
+    fact: 'The river, Chihuahuan Desert, and mountain habitats support very different kinds of plants and animals within the same park.',
+    source: 'https://www.nps.gov/bibe/learn/management/statistics.htm'
+  },
+  'Great Smoky Mountains': {
+    description: 'Forested ridges span the Tennessee–North Carolina border. People lived in these mountains for thousands of years before the national park was established in 1934.',
+    fact: 'The park’s timeline records that President Roosevelt dedicated it at Newfound Gap in 1940, on the state line.',
+    source: 'https://www.nps.gov/grsm/learn/historyculture/timeline.htm'
+  },
+  Yellowstone: {
+    description: 'Yellowstone’s geysers and hot springs sit amid high plains, forests, and river valleys. The Yellowstone National Park Protection Act created the first national park in 1872.',
+    fact: 'The Washburn–Langford–Doane Expedition named Old Faithful in 1870, two years before the park was established.',
+    source: 'https://www.nps.gov/yell/learn/historyculture/timeline.htm'
+  },
+  Olympic: {
+    description: 'Established in 1938 on Washington’s Olympic Peninsula, the park protects forests from the Pacific coast to the mountain tree line.',
+    fact: 'The west side supports temperate rain forests. Mosses and other plants grow on branches and bark throughout the wet valleys.',
+    source: 'https://www.nps.gov/olym/learn/nature/forests.htm'
+  },
+  'Mount Rainier': {
+    description: 'Mount Rainier is a glacier-covered volcano in Washington’s Cascade Range. The national park surrounding it was established in 1899.',
+    fact: 'Glaciers have shaped the park’s valleys, and ice still covers much of the upper mountain.',
+    source: 'https://www.nps.gov/articles/nps-geodiversity-atlas-mount-rainier-national-park-washington.htm'
+  }
+};
+
 function showGuide(bonus) {
   $('menu').hidden = true;
   $('field-guide').hidden = false;
   $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
   const entries = bonus ? parks.map((park, index) => [
-    `park-${index}`, park.name, 'Replay the chapter’s comic scenes.', null
+    `park-${index}`, park.name, parkNotes[park.name].description, parkNotes[park.name].source
   ]) : cryptids;
   $('guide-cards').replaceChildren(...entries.map(([asset, name, description, source], index) => {
     const card = document.createElement('article');
@@ -232,12 +266,17 @@ function showGuide(bonus) {
     title.textContent = name;
     info.textContent = description;
     card.append(image, title, info);
+    if (bonus) {
+      const fact = document.createElement('p');
+      fact.textContent = parkNotes[name].fact;
+      card.append(fact);
+    }
     if (source) {
       const link = document.createElement('a');
       link.href = source;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Folklore source';
+      link.textContent = bonus ? 'National Park Service' : 'Folklore source';
       card.append(link);
     }
     if (bonus) {
@@ -362,13 +401,7 @@ function renderCredit() {
   const [label, title] = creditCards[creditIndex];
   $('credits-label').textContent = label;
   $('credits-title').textContent = title;
-  $('inspire-link').hidden = creditIndex === 0;
-  $('credit-back').disabled = creditIndex === 0;
-  $('credit-home').hidden = firstCredits;
-  $('credit-next').textContent = creditIndex === 0 ? 'Next' : 'Continue';
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    creditTimer = setTimeout(advanceCredit, 5500);
-  }
+  creditTimer = setTimeout(advanceCredit, 5500);
 }
 function advanceCredit() {
   creditIndex++;
@@ -672,27 +705,19 @@ $('save-home').onclick = () => {
   $('saves').close();
   home();
 };
-$('credit-home').onclick = () => {
-  closeCredits();
-  home();
-};
+$('save-resume').onclick = () => $('saves').close();
 $('conversation-home').onclick = () => {
   afterScene = undefined;
   closeConversation();
   home();
 };
-$('credit-x').onclick = closeCredits;
-$('credit-back').onclick = () => {
-  if (creditIndex > 0) {
-    creditIndex--;
-    renderCredit();
-  }
-};
 $('save-switch').onclick = showSaves;
 $('collection').onclick = showJournal;
 $('credits-replay').onclick = openCredits;
-$('credit-next').onclick = advanceCredit;
 $('credit-skip').onclick = closeCredits;
+$('credits').onclick = event => {
+  if (event.target === $('credits')) closeCredits();
+};
 $('credits').addEventListener('cancel', event => {
   event.preventDefault();
   closeCredits();
@@ -723,11 +748,22 @@ function restartLevel() {
   launch(stage, false);
 }
 $('retry').onclick = restartLevel;
+function endGame() {
+  ended = true;
+  afterScene = undefined;
+  for (const id of ['saves', 'conversation', 'result']) {
+    if ($(id).open) $(id).close();
+  }
+  home();
+}
+
 document.addEventListener('keydown', event => {
-  if (event.key.toLowerCase() !== 'r' || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+  const key = event.key.toLowerCase();
+  if ((key !== 'r' && key !== 'e') || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
     event.target.closest('input, textarea, select, [contenteditable]') || $('game').hidden) return;
   event.preventDefault();
-  restartLevel();
+  if (key === 'e') endGame();
+  else restartLevel();
 });
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
 $('conversation-next').onclick = () => {
