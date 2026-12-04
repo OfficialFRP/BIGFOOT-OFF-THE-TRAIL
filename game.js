@@ -81,7 +81,7 @@ const privilegedSave = () => ['KING JAK', 'QUEEN MARY'].includes(currentSave()?.
 const hasAchievement = id => privilegedSave() || currentSave().achievements.includes(id);
 const storyUnlocked = index => privilegedSave() || index <= currentSave().unlocked;
 function canEnter(index) {
-  if (mode === 'story') return storyUnlocked(index);
+  if (mode === 'story' || privilegedSave()) return storyUnlocked(index);
   const save = currentSave();
   const current = save.currentStoryPark ?? save.unlocked;
   return save.storyParks.includes(index) || index === (storyUnlocked(current) ? current : save.unlocked);
