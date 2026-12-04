@@ -161,3 +161,29 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 .conversation-keys{margin:0 17px 8px;color:var(--muted);font-size:.85rem}
 .cryptid-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
 #cryptid-detail .cryptid-nav h2{margin:0;text-align:center;font-size:clamp(1rem,4vw,1.45rem)}
+
+#conversation-touch,#conversation-touch-hint{display:none}
+@media(max-width:680px), (pointer:coarse){
+  .conversation-scene{position:relative}
+  #conversation-touch{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;border-radius:0;touch-action:pan-y;user-select:none}
+  #conversation-touch:focus-visible{outline-offset:-4px}
+  #conversation-touch-hint{display:block}
+  .conversation-keys:not(#conversation-touch-hint){display:none}
+  #slots input{font-size:16px}
+}
+@media(max-width:680px){
+  header{height:calc(48px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  main{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .toolbar{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--ink);padding:4px 0}
+  #board{scroll-margin-top:60px}
+  .tile{scroll-margin-top:56px}
+  #parks{grid-template-columns:minmax(0,1fr)}
+  .park-card{min-height:84px}
+  #result .actions>:first-child{grid-column:1/-1}
+  #guide-cards a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(min-width:360px) and (max-width:680px){
+  #field-guide[data-view="cryptids"] .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #field-guide[data-view="cryptids"] .collection-card{padding:10px}
+  .cryptid-card img{height:110px}
+}

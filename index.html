@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101b17">
 <title>Bigfoot: Off the Trail</title>
 <link rel="stylesheet" href="style.css">
@@ -70,11 +70,13 @@
 <button id="conversation-x" class="close-window" aria-label="Close conversation">×</button><div class="conversation-scene" id="conversation-scene">
 <img id="conversation-portrait" alt="" width="210" height="220">
 <img id="story-finale" alt="Bigfoot embraces his family outside their forest den." width="1280" height="720" hidden>
+<button id="conversation-touch" type="button" aria-label="Next slide" aria-describedby="conversation-touch-hint"></button>
 </div>
 <div class="conversation-copy" aria-live="polite">
 <p id="conversation-progress" class="scene-progress"></p><h2 id="conversation-title"></h2><p id="conversation-line"></p>
 </div>
 <p class="conversation-keys">Use ← and → to change slides.</p>
+<p class="conversation-keys" id="conversation-touch-hint">Tap the artwork to continue. Swipe right to go back.</p>
 <div class="actions"><button id="conversation-skip">Skip dialogue</button><button id="conversation-home">Main Menu</button></div>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">

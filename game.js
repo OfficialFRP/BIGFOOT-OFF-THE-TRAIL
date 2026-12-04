@@ -96,6 +96,7 @@ function showSaves() {
       ? `${save.storyParks.length} of ${parks.length} chapters cleared · ${save.achievements.length} achievements`
       : 'Empty file';
     button.textContent = save ? 'Load' : 'Start';
+    button.autofocus = index === Math.max(0, slot);
     button.setAttribute('aria-label', `${button.textContent} ${fallback}`);
     form.append(label, input, button, detail);
     form.onsubmit = event => {
@@ -282,6 +283,7 @@ function showGuide(bonus, storyBoard = false) {
   $('menu').hidden = true;
   $('field-guide').hidden = false;
   $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
+  $('field-guide').dataset.view = bonus ? 'bonus' : 'cryptids';
   $('bonus-tabs').hidden = !bonus;
   $('story-view-all').hidden = !storyBoard;
   $('park-notes-tab').setAttribute('aria-pressed', String(!storyBoard));
@@ -390,6 +392,7 @@ function renderConversation() {
   }
   const last = scenePosition === sceneLines.length - 1;
   $('conversation-skip').textContent = last ? 'Done' : 'Skip dialogue';
+  $('conversation-touch').setAttribute('aria-label', last ? 'Finish dialogue' : 'Next slide');
 }
 
 function closeConversation() {
@@ -880,6 +883,12 @@ function moveSlide(step) {
   renderConversation();
 }
 
+function nextSlide() {
+  if (!$('conversation').open) return;
+  if (scenePosition === sceneLines.length - 1) closeConversation();
+  else moveSlide(1);
+}
+
 function navigate(step, vertical = false) {
   if ($('credits').open) return false;
   if ($('cryptid-detail').open) {
@@ -887,8 +896,8 @@ function navigate(step, vertical = false) {
     showCryptid(cryptidIndex + step);
   } else if ($('conversation').open) {
     if (vertical) return false;
-    if (step > 0 && scenePosition === sceneLines.length - 1) closeConversation();
-    else moveSlide(step);
+    if (step > 0) nextSlide();
+    else moveSlide(-1);
   } else if ($('saves').open) cycleOptions('slots', step);
   else if ($('result').open) cycleOptions('result-options', step);
   else if (!$('field-guide').hidden) cycleOptions('field-guide', step);
@@ -913,6 +922,33 @@ document.addEventListener('keydown', event => {
   if (key === 'e') endGame();
   else restartLevel();
 });
+
+const conversationTouch = $('conversation-touch');
+let touchStart;
+let ignoreSwipeClick = false;
+conversationTouch.addEventListener('pointerdown', event => {
+  if (!event.isPrimary) return;
+  ignoreSwipeClick = false;
+  if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+  touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+conversationTouch.addEventListener('pointerup', event => {
+  if (touchStart?.id !== event.pointerId) return;
+  const deltaX = event.clientX - touchStart.x;
+  const deltaY = event.clientY - touchStart.y;
+  touchStart = undefined;
+  if (Math.abs(deltaX) < 38 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+  ignoreSwipeClick = true;
+  if (deltaX > 0) moveSlide(-1);
+  else nextSlide();
+});
+conversationTouch.addEventListener('pointercancel', event => {
+  if (touchStart?.id === event.pointerId) touchStart = undefined;
+});
+conversationTouch.onclick = event => {
+  if (ignoreSwipeClick && event.detail !== 0) return;
+  nextSlide();
+};
 
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
 $('conversation-skip').onclick = closeConversation;
