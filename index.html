@@ -26,7 +26,7 @@
 <h1 id="guide-title"></h1>
 <div id="bonus-tabs" class="actions" hidden aria-label="Bonus Material views">
 <button id="park-notes-tab" aria-pressed="true">Park Notes</button><button id="story-board-tab" aria-pressed="false">Story Board</button>
-</div><div class="option-arrows" role="group" aria-label="Guide options"><button type="button" class="nav-arrow" data-options="field-guide" data-step="-1" aria-label="Previous option">←</button><button type="button" class="nav-arrow" data-options="field-guide" data-step="1" aria-label="Next option">→</button></div><div id="guide-cards" class="card-grid"></div>
+<button id="story-view-all" hidden>View All</button></div><div class="option-arrows" role="group" aria-label="Guide options"><button type="button" class="nav-arrow" data-options="field-guide" data-step="-1" aria-label="Previous option">←</button><button type="button" class="nav-arrow" data-options="field-guide" data-step="1" aria-label="Next option">→</button></div><div id="guide-cards" class="card-grid"></div>
 </section>
 <section id="game" hidden>
 <div class="mission" id="mission"><div><p class="eyebrow" id="chapter"></p><h1 id="park"></h1><p id="subtitle"></p></div></div>
@@ -45,13 +45,22 @@
 </section>
 </main>
 <dialog id="credits" aria-labelledby="credits-title">
-<div class="credit-scene">
-<p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2>
-<button id="credit-skip" aria-label="Skip opening credits" autofocus><span>Tap or click to skip</span></button>
+<div id="credit-scene" class="credit-scene">
+<img id="credit-overlook" src="assets/credits-overlook.webp" alt="" hidden>
+<div class="credit-copy"><p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2></div>
 </div>
+<button id="credit-skip" aria-label="Skip opening credits" autofocus><span>Tap or click to skip</span></button>
 </dialog>
 <dialog id="saves" aria-labelledby="saves-title">
 <button id="save-x" class="close-window" aria-label="Close save picker">×</button><h2 id="saves-title">Choose a save file</h2><div class="option-arrows" role="group" aria-label="Save file options"><button type="button" class="nav-arrow" data-options="slots" data-step="-1" aria-label="Previous option">←</button><button type="button" class="nav-arrow" data-options="slots" data-step="1" aria-label="Next option">→</button></div><div id="slots"></div><div class="actions"><button id="save-resume">Back to Game</button><button id="save-home">Main Menu</button></div>
+</dialog>
+<dialog id="cryptid-detail" aria-labelledby="cryptid-detail-title">
+<button id="cryptid-detail-x" class="close-window" aria-label="Close cryptid details">×</button>
+<img id="cryptid-detail-image" alt="" width="240" height="240">
+<h2 id="cryptid-detail-title"></h2>
+<p id="cryptid-detail-summary"></p><p id="cryptid-detail-history"></p>
+<h3>In the game</h3><p id="cryptid-detail-role"></p>
+<a id="cryptid-detail-source" target="_blank" rel="noopener noreferrer">Read the folklore source</a>
 </dialog>
 <dialog id="conversation" aria-labelledby="conversation-title">
 <button id="conversation-x" class="close-window" aria-label="Close conversation">×</button><div class="conversation-scene" id="conversation-scene">

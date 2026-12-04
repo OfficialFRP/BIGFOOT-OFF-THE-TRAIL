@@ -149,3 +149,15 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 #story-finale{width:100%;height:100%;object-fit:contain;border-radius:0;animation:none}
 #menu-options button:focus,#parks button:focus,#guide-cards :is(button,a):focus,#bonus-tabs button:focus,
 #skins button:focus,#slots button:focus,#result-options button:focus{outline:2px solid var(--gold);outline-offset:2px}
+
+#credits{background:#0a1611}
+.credit-scene{position:relative;isolation:isolate;overflow:hidden}
+.credit-copy{z-index:1;text-shadow:0 2px 12px #0a1511,0 2px 5px #10130e}
+#credit-overlook{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.79)}
+.cryptid-card{display:grid;gap:8px;text-align:left;background:transparent;border:0;padding:0}
+.cryptid-card:hover strong{color:var(--gold)}
+#cryptid-detail{width:min(560px,calc(100% - 22px));max-width:none}
+#cryptid-detail-image{display:block;margin:0 auto;width:100%;max-height:190px;height:auto;object-fit:contain}
+#cryptid-detail h2{margin-bottom:8px}
+#cryptid-detail p{line-height:1.45}
+#cryptid-detail a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px}

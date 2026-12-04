@@ -215,6 +215,33 @@ const cryptids = [
   ['cub', 'Little Foot', 'Bigfoot’s child is an original character created for Off the Trail. The little footprints and trail signs lead Bigfoot home.']
 ];
 
+const cryptidDetails = {
+  bigfoot: ['Stories of large tracks remain central to the modern legend. Casts of footprints helped bring Sasquatch into popular culture.', 'Bigfoot follows his cub’s tracks through six parks. The Yeti and Skunk Ape appearances are alternate skins for him.'],
+  chupacabra: ['One early description came from Madelyne Tolentino in Canóvanas, Puerto Rico. Later descriptions vary widely, from a spiny upright figure to a hairless, doglike animal.', 'The quick-witted Chupacabra brushes away tracks in Big Bend and points Bigfoot toward the Smokies.'],
+  mothman: ['Many reports described red eyes near an abandoned munitions site known as the TNT plant. Later writers linked the sightings to the Silver Bridge collapse in retellings of the legend.', 'At the creek in the Smokies, Mothman uses flashes of light to signal which bank is clear.'],
+  wendigo: ['Stories vary across communities. Some versions connect the figure with winter starvation and what happens when hunger overwhelms a person’s obligations to others.', 'The game’s forest spirit shows Bigfoot which planks are clear of frost near Yellowstone’s hot springs.'],
+  nessie: ['A famous 1934 photograph seemed to show a slender head and neck rising from the water. It was later exposed as a hoax, but that silhouette remained part of the legend.', 'Nessie ferries Bigfoot through the breakers off the Olympic coast.'],
+  kraken: ['In Scandinavian sea lore, the Kraken was so large it could overwhelm a ship. Its many arms made it a lasting figure in stories about what might hide beneath the water.', 'The crowned Kraken holds back the current so Bigfoot can cross the whirlpool.'],
+  siren: ['Odysseus has his crew plug their ears with wax and tie him to the ship’s mast so he can hear the Sirens without following them.', 'The Siren sings to mark the moments when stepping stones rise above the water.'],
+  alien: ['Project Blue Book collected more than 12,000 reports from 1947 to 1969. The green visitor in the game comes from science-fiction imagery.', 'The alien reads Bigfoot’s tracks from above and helps mark safe ground with crop circles near Mount Rainier.'],
+  snowman: ['The Yeti has long been part of stories told in the Himalayas. DNA studies of several purported Yeti specimens have identified known animals, including regional bears.', 'Clear Yellowstone in Story Mode to earn the snowy Bigfoot skin.'],
+  skunkape: ['Reports place the figure in Florida’s swamps, where the dense vegetation and strong smells are part of the story.', 'Clear Olympic in Story Mode to earn the swamp-styled Bigfoot skin.'],
+  cub: ['Little Foot marks the way with bent ferns, a pinecone, and small footprints. Those trail signs connect the chapters.', 'Bigfoot’s search for Little Foot leads to the final reunion at the family den.']
+};
+
+function showCryptid([asset, name, description, source]) {
+  const [history, role] = cryptidDetails[asset];
+  $('cryptid-detail-image').src = `assets/${asset}.webp`;
+  $('cryptid-detail-title').textContent = name;
+  $('cryptid-detail-summary').textContent = description;
+  $('cryptid-detail-history').textContent = history;
+  $('cryptid-detail-role').textContent = role;
+  const link = $('cryptid-detail-source');
+  link.hidden = !source;
+  if (source) link.href = source;
+  $('cryptid-detail').showModal();
+}
+
 const parkNotes = {
   Shenandoah: {
     description: 'Shenandoah protects a long stretch of Virginia’s Blue Ridge Mountains. It became a national park in 1935, and President Franklin D. Roosevelt dedicated it the next year.',
@@ -253,6 +280,7 @@ function showGuide(bonus, storyBoard = false) {
   $('field-guide').hidden = false;
   $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
   $('bonus-tabs').hidden = !bonus;
+  $('story-view-all').hidden = !storyBoard;
   $('park-notes-tab').setAttribute('aria-pressed', String(!storyBoard));
   $('story-board-tab').setAttribute('aria-pressed', String(storyBoard));
   const entries = bonus ? parks.map((park, index) => [
@@ -270,6 +298,14 @@ function showGuide(bonus, storyBoard = false) {
     image.loading = 'lazy';
     title.textContent = name;
     info.textContent = description;
+    if (!bonus) {
+      const button = document.createElement('button');
+      button.className = 'cryptid-card';
+      button.append(image, title);
+      button.onclick = () => showCryptid(entries[index]);
+      card.append(button, info);
+      return card;
+    }
     card.append(image, title, info);
     if (bonus && !storyBoard) {
       const fact = document.createElement('p');
@@ -414,14 +450,17 @@ function showJournal() {
 
 const creditCards = [
   ['PRESENTS', 'Feather Rock Productions'],
-  ['IN ASSOCIATION WITH', 'Team INSPIRE']
+  ['IN ASSOCIATION WITH', 'Team INSPIRE'],
+  ['', 'Bigfoot: Off the Trail']
 ];
 let creditIndex = 0;
 let creditTimer;
+let creditFade;
 let firstCredits = true;
 
 function closeCredits() {
   clearTimeout(creditTimer);
+  creditFade?.cancel();
   $('credits').close();
   if (firstCredits) {
     firstCredits = false;
@@ -433,7 +472,13 @@ function renderCredit() {
   const [label, title] = creditCards[creditIndex];
   $('credits-label').textContent = label;
   $('credits-title').textContent = title;
-  creditTimer = setTimeout(advanceCredit, 5500);
+  $('credit-overlook').hidden = creditIndex !== creditCards.length - 1;
+  $('credits-label').hidden = !label;
+  creditFade?.cancel();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    creditFade = $('credit-scene').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+  }
+  creditTimer = setTimeout(advanceCredit, 2500);
 }
 function advanceCredit() {
   creditIndex++;
@@ -689,7 +734,7 @@ function launch(index, arrival = true) {
   $('talk').hidden = mode !== 'story';
   $('board').dataset.park = index;
   $('board').style.setProperty('--player-image', `url('assets/${skin.id}.webp')`);
-  $('portraits').replaceChildren(...['bigfoot', ...level.allies.filter(name => name !== 'bigfoot')].map(name => {
+  $('portraits').replaceChildren(...[...new Set(['bigfoot', ...level.allies])].map(name => {
     const sprite = document.createElement('img');
     sprite.src = `assets/${name === 'bigfoot' ? skin.id : name}.webp`;
     sprite.alt = { nessie: 'Loch Ness Monster', alien: 'Green alien', bigfoot: skin.name }[name] || name;
@@ -733,6 +778,8 @@ $('cryptids-open').onclick = () => showGuide(false);
 $('bonus-open').onclick = () => showGuide(true);
 $('park-notes-tab').onclick = () => showGuide(true);
 $('story-board-tab').onclick = () => showGuide(true, true);
+$('story-view-all').onclick = () => openStoryBoard(0);
+$('cryptid-detail-x').onclick = () => $('cryptid-detail').close();
 $('game-back').onclick = () => selection(mode);
 $('save-x').onclick = () => $('saves').close();
 $('save-home').onclick = () => {
@@ -795,7 +842,7 @@ const optionSelectors = {
   'menu-options': 'button',
   parks: 'button',
   journal: '#skins button',
-  'field-guide': '#bonus-tabs:not([hidden]) button, #guide-cards a, #guide-cards button',
+  'field-guide': '#bonus-tabs:not([hidden]) button:not([hidden]), #guide-cards a, #guide-cards button',
   slots: 'form button',
   'result-options': 'button'
 };
@@ -823,7 +870,7 @@ function moveSlide(step) {
 }
 
 function navigate(step, vertical = false) {
-  if ($('credits').open) return false;
+  if ($('credits').open || $('cryptid-detail').open) return false;
   if ($('conversation').open) {
     if (vertical) return false;
     moveSlide(step);

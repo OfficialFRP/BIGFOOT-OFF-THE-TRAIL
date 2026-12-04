@@ -17,3 +17,5 @@ The adventure takes place in fictional versions of the parks. The art was create
 The Cryptids guide links to the folklore sources behind the cast. Bonus Material includes National Park Service history and nature notes for all six parks. Clear chapters to unlock their scene replays there.
 
 Use Bonus Material → Story Board to read the arrival and departure slides for unlocked Story Mode chapters. Use the on-screen arrows, keyboard arrows, or a standard gamepad D-pad to move through dialogue slides or cycle menu options.
+
+Story Board’s View All starts at the first slide and runs through every currently unlocked chapter. Select a creature in Cryptids to read more about its folklore and role in the game.
