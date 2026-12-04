@@ -1147,4 +1147,15 @@ document.addEventListener('fullscreenchange', updateFullScreenButton);
 document.addEventListener('webkitfullscreenchange', updateFullScreenButton);
 updateFullScreenButton();
 
+const boardSpace = document.querySelector('.board-space');
+const aidPanel = document.querySelector('.aid-panel');
+const boardLayout = new ResizeObserver(() => {
+  const space = boardSpace.getBoundingClientRect();
+  const board = $('board').getBoundingClientRect();
+  aidPanel.style.setProperty('--board-right-inset', `${Math.max(0, space.right - board.right)}px`);
+  aidPanel.style.setProperty('--board-bottom-inset', `${Math.max(0, space.bottom - board.bottom)}px`);
+});
+boardLayout.observe(boardSpace);
+boardLayout.observe($('board'));
+
 openCredits();
