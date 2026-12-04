@@ -15,3 +15,5 @@ Open `index.html` in a browser or serve the repository with `python3 -m http.ser
 The adventure takes place in fictional versions of the parks. The art was created with image generation for this game.
 
 The Cryptids guide links to the folklore sources behind the cast. Bonus Material includes National Park Service history and nature notes for all six parks. Clear chapters to unlock their scene replays there.
+
+Use Bonus Material → Story Board to read the arrival and departure slides for unlocked Story Mode chapters. Use the on-screen arrows, keyboard arrows, or a standard gamepad D-pad to move through dialogue slides or cycle menu options.

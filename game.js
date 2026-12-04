@@ -71,7 +71,8 @@ let slot = -1;
 const currentSave = () => files[slot];
 const kingMode = () => currentSave()?.name?.toUpperCase() === 'KING JAK';
 const hasAchievement = id => kingMode() || currentSave().achievements.includes(id);
-const canEnter = index => mode === 'free' || kingMode() || index <= currentSave().unlocked;
+const storyUnlocked = index => kingMode() || index <= currentSave().unlocked;
+const canEnter = index => mode === 'free' || storyUnlocked(index);
 function persist() {
   try { localStorage.setItem(saveKey, JSON.stringify(files)); } catch {}
 }
@@ -247,12 +248,16 @@ const parkNotes = {
   }
 };
 
-function showGuide(bonus) {
+function showGuide(bonus, storyBoard = false) {
   $('menu').hidden = true;
   $('field-guide').hidden = false;
   $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
+  $('bonus-tabs').hidden = !bonus;
+  $('park-notes-tab').setAttribute('aria-pressed', String(!storyBoard));
+  $('story-board-tab').setAttribute('aria-pressed', String(storyBoard));
   const entries = bonus ? parks.map((park, index) => [
-    `park-${index}`, park.name, parkNotes[park.name].description, parkNotes[park.name].source
+    `park-${index}`, park.name, storyBoard ? park.title : parkNotes[park.name].description,
+    storyBoard ? null : parkNotes[park.name].source
   ]) : cryptids;
   $('guide-cards').replaceChildren(...entries.map(([asset, name, description, source], index) => {
     const card = document.createElement('article');
@@ -266,7 +271,7 @@ function showGuide(bonus) {
     title.textContent = name;
     info.textContent = description;
     card.append(image, title, info);
-    if (bonus) {
+    if (bonus && !storyBoard) {
       const fact = document.createElement('p');
       fact.textContent = parkNotes[name].fact;
       card.append(fact);
@@ -281,9 +286,11 @@ function showGuide(bonus) {
     }
     if (bonus) {
       const button = document.createElement('button');
-      button.disabled = !kingMode() && !currentSave().storyParks.includes(index);
-      button.textContent = button.disabled ? 'Clear this chapter to unlock' : 'Replay scenes';
-      button.onclick = () => showConversation([...scenes[index].arrival, ...scenes[index].departure], undefined, index);
+      button.disabled = storyBoard ? !storyUnlocked(index) : !kingMode() && !currentSave().storyParks.includes(index);
+      button.textContent = button.disabled ? storyBoard ? 'Locked' : 'Clear this chapter to unlock' :
+        storyBoard ? 'Read slides' : 'Replay scenes';
+      button.onclick = storyBoard ? () => openStoryBoard(index) :
+        () => showConversation([...scenes[index].arrival, ...scenes[index].departure], undefined, index);
       card.append(button);
     }
     return card;
@@ -291,30 +298,55 @@ function showGuide(bonus) {
   window.scrollTo(0, 0);
 }
 
-let sceneLines, scenePosition, afterScene;
+function openStoryBoard(index) {
+  if (!storyUnlocked(index)) return;
+  const lines = scenes.flatMap(({ arrival, departure }, chapter) => storyUnlocked(chapter)
+    ? [...arrival, ...departure].map(([speaker, line, pose]) => [speaker, line, pose, chapter])
+    : []);
+  if (storyUnlocked(parks.length - 1)) {
+    lines.push([null, 'Together again, Bigfoot and his family return to their den.', null, parks.length - 1]);
+  }
+  showConversation(lines, undefined, index, lines.findIndex(line => line[3] === index));
+}
+
+let sceneLines, scenePosition, scenePark, afterScene;
 
 function playerSkin() {
   return skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
 }
 
-function showConversation(lines, done, parkIndex = stage) {
+function showConversation(lines, done, parkIndex = stage, position = 0) {
   sceneLines = lines;
-  scenePosition = 0;
+  scenePosition = position;
+  scenePark = parkIndex;
   afterScene = done;
-  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${parkIndex}.webp')`;
   renderConversation();
   $('conversation').showModal();
 }
 
 function renderConversation() {
-  const [speaker, line, pose] = sceneLines[scenePosition];
-  $('conversation-title').textContent = speakers[speaker];
+  const [speaker, line, pose, chapter] = sceneLines[scenePosition];
+  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${chapter ?? scenePark}.webp')`;
+  $('conversation-progress').textContent = chapter === undefined
+    ? `${scenePosition + 1} / ${sceneLines.length}`
+    : `${parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
+  $('conversation-title').textContent = speaker ? speakers[speaker] : 'Home at Last';
   $('conversation-line').textContent = line;
-  const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
-  const variant = pose && pose !== 'watch' && asset === speaker ? `-${pose}` : '';
-  $('conversation-portrait').src = `assets/${asset}${variant}.webp`;
+  const portrait = $('conversation-portrait');
+  const finale = $('story-finale');
+  portrait.hidden = !speaker;
+  finale.hidden = Boolean(speaker);
+  if (speaker) {
+    const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
+    const variant = pose && pose !== 'watch' && asset === speaker ? `-${pose}` : '';
+    portrait.src = `assets/${asset}${variant}.webp`;
+  } else if (!finale.getAttribute('src')) {
+    finale.src = 'assets/home-at-last.webp';
+  }
   $('conversation-back').disabled = scenePosition === 0;
-  $('conversation-next').textContent = scenePosition === sceneLines.length - 1 ? 'Continue' : 'Next';
+  const last = scenePosition === sceneLines.length - 1;
+  $('conversation-next').textContent = last ? 'Done' : '→';
+  $('conversation-next').setAttribute('aria-label', last ? 'Finish reading' : 'Next slide');
 }
 
 function closeConversation() {
@@ -699,6 +731,8 @@ for (const id of ['selection-back', 'selection-x', 'journal-back', 'journal-x', 
 }
 $('cryptids-open').onclick = () => showGuide(false);
 $('bonus-open').onclick = () => showGuide(true);
+$('park-notes-tab').onclick = () => showGuide(true);
+$('story-board-tab').onclick = () => showGuide(true, true);
 $('game-back').onclick = () => selection(mode);
 $('save-x').onclick = () => $('saves').close();
 $('save-home').onclick = () => {
@@ -757,28 +791,95 @@ function endGame() {
   home();
 }
 
+const optionSelectors = {
+  'menu-options': 'button',
+  parks: 'button',
+  journal: '#skins button',
+  'field-guide': '#bonus-tabs:not([hidden]) button, #guide-cards a, #guide-cards button',
+  slots: 'form button',
+  'result-options': 'button'
+};
+const optionFocus = new Map();
+
+function cycleOptions(group, step) {
+  const options = [...$(group).querySelectorAll(optionSelectors[group])].filter(option => !option.disabled);
+  if (options.length === 0) return;
+  const focused = options.indexOf(document.activeElement);
+  const current = focused >= 0 ? focused : options.indexOf(optionFocus.get(group));
+  const next = current < 0 ? step > 0 ? 0 : options.length - 1 : (current + step + options.length) % options.length;
+  optionFocus.set(group, options[next]);
+  options[next].focus();
+}
+
+for (const button of document.querySelectorAll('[data-options]')) {
+  button.onclick = () => cycleOptions(button.dataset.options, Number(button.dataset.step));
+}
+
+function moveSlide(step) {
+  const next = scenePosition + step;
+  if (next < 0 || next >= sceneLines.length) return;
+  scenePosition = next;
+  renderConversation();
+}
+
+function navigate(step, vertical = false) {
+  if ($('credits').open) return false;
+  if ($('conversation').open) {
+    if (vertical) return false;
+    moveSlide(step);
+  } else if ($('saves').open) cycleOptions('slots', step);
+  else if ($('result').open) cycleOptions('result-options', step);
+  else if (!$('field-guide').hidden) cycleOptions('field-guide', step);
+  else if (!$('journal').hidden) cycleOptions('journal', step);
+  else if (!$('selection').hidden) cycleOptions('parks', step);
+  else if (!$('menu').hidden) cycleOptions('menu-options', step);
+  else return false;
+  return true;
+}
+
+const directions = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
 document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (event.key in directions && navigate(directions[event.key], event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    event.preventDefault();
+    return;
+  }
   const key = event.key.toLowerCase();
-  if ((key !== 'r' && key !== 'e') || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
-    event.target.closest('input, textarea, select, [contenteditable]') || $('game').hidden) return;
+  if ((key !== 'r' && key !== 'e') || event.repeat || $('game').hidden) return;
   event.preventDefault();
   if (key === 'e') endGame();
   else restartLevel();
 });
+
+let dpadFrame;
+let previousPads = new Map();
+function pollDpad() {
+  const pads = [...navigator.getGamepads()].filter(pad => pad?.mapping === 'standard');
+  const nextPads = new Map();
+  for (const pad of pads) {
+    const current = [12, 13, 14, 15].map(index => Boolean(pad.buttons[index]?.pressed));
+    const previous = previousPads.get(pad.index) || [];
+    current.forEach((pressed, index) => {
+      if (pressed && !previous[index]) navigate(index % 2 ? 1 : -1, index < 2);
+    });
+    nextPads.set(pad.index, current);
+  }
+  previousPads = nextPads;
+  dpadFrame = pads.length ? requestAnimationFrame(pollDpad) : undefined;
+}
+if (navigator.getGamepads) window.addEventListener('gamepadconnected', () => {
+  dpadFrame ??= requestAnimationFrame(pollDpad);
+});
+
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
 $('conversation-next').onclick = () => {
-  scenePosition++;
-  if (scenePosition === sceneLines.length) closeConversation();
-  else renderConversation();
+  if (scenePosition === sceneLines.length - 1) closeConversation();
+  else moveSlide(1);
 };
 $('conversation-skip').onclick = closeConversation;
 $('conversation-x').onclick = closeConversation;
-$('conversation-back').onclick = () => {
-  if (scenePosition > 0) {
-    scenePosition--;
-    renderConversation();
-  }
-};
+$('conversation-back').onclick = () => moveSlide(-1);
 $('conversation').addEventListener('cancel', event => {
   event.preventDefault();
   closeConversation();

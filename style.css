@@ -135,8 +135,17 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
   .conversation-scene{height:26dvh}
 }
 
+.option-arrows,.scene-arrows{display:flex;gap:6px;margin-block:7px}
+.nav-arrow{min-width:44px;padding-inline:10px;font-size:1.1rem;line-height:1}
+#conversation .scene-arrows{margin:0;grid-column:1/-1}
+#conversation .scene-arrows button{flex:1}
+#conversation .scene-progress{margin:4px 0 0;color:#405748;font-size:.79rem}
+#menu-options{max-width:430px}
+#menu-options + .option-arrows{margin-bottom:0}
 @media(max-width:680px){
-  .hero{position:relative;min-height:0;padding-top:clamp(150px,48vw,270px);background:#13241c}
-  .hero::before{content:'';position:absolute;inset:0 0 auto;height:clamp(180px,56vw,320px);background:linear-gradient(180deg,transparent 58%,#13241c),url('assets/hero.webp') center/cover}
-  .hero>div{position:relative}
+  .hero{align-items:end;min-height:440px;background-image:linear-gradient(0deg,#0c1814f5 4%,#0c1814c9 38%,#0c181422 78%),url('assets/hero.webp');background-position:center}
 }
+
+#story-finale{width:100%;height:100%;object-fit:contain;border-radius:0;animation:none}
+#menu-options button:focus,#parks button:focus,#guide-cards :is(button,a):focus,#bonus-tabs button:focus,
+#skins button:focus,#slots button:focus,#result-options button:focus{outline:2px solid var(--gold);outline-offset:2px}
