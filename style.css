@@ -200,36 +200,52 @@ body:has(#game:not([hidden])) > header{flex:none}
 body:has(#game:not([hidden])) > main{display:flex;flex:1;width:100%;min-height:0;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
 #game{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
 #game .mission{min-height:0;padding:7px 12px}
+#game .mission>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
 #game .mission h1{font-size:clamp(1.45rem,4vw,2.5rem);margin:4px 0}
 #game .mission p{margin:2px 0}
-#game .play{display:grid;grid-template-columns:minmax(0,550px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 16px;min-height:0;margin-top:6px}
-.puzzle-controls{min-width:0}
+#game .play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px;min-height:0;margin-top:5px}
+.puzzle-controls{min-width:0;width:min(100%,680px);justify-self:center}
 .field-hud{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 4px;font-size:.88rem;font-variant-numeric:tabular-nums}
 #round-time,#result-time{font:700 1.05rem ui-monospace,monospace;color:var(--gold)}
-#game .toolbar{position:static;padding:0}
+#game .toolbar{position:static;padding:0;display:flex;gap:4px}
+#game .toolbar button{flex:1;padding-inline:5px}
 #game #status{min-height:2.25em;margin:4px 0 0;font-size:.82rem}
 .board-space{container-type:size;display:grid;place-items:center;min-height:0;min-width:0;grid-row:2}
-#game #board{margin:0;width:min(100cqw,100cqh);max-width:none;aspect-ratio:1;grid-auto-rows:minmax(0,1fr)}
+#game #board{margin:0;width:min(100cqw,100cqh,720px);max-width:none;aspect-ratio:1;grid-auto-rows:minmax(0,1fr)}
 #game .tile{aspect-ratio:auto}
-#game .play aside{grid-column:2;grid-row:1/3;min-width:0;min-height:0;overflow:auto}
-#game .field{margin-bottom:4px}
 #board .tile:disabled:not(.blocked){opacity:1;cursor:default}
 .tile.trap-found{background-color:#384632;border-color:#f2c681}
 .tile.incorrect{color:#ffb895;border-color:#c76e49}
 #result.captured::backdrop{background:#07110e45}
 @media(max-width:680px){
-  #game .play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
-  #game .play aside{grid-column:1;grid-row:3;overflow:visible}
-  #game .field{display:block;margin:0;padding:0;border:0;background:none}
-  #game .field :is(.portraits,p),#game .rules{display:none}
-  #game .field .actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:4px}
-  #game .field .actions button{padding:5px 8px;font-size:.86rem}
   #game .mission #subtitle{display:none}
+  #game .toolbar button{min-width:0;padding-inline:2px;font-size:clamp(.68rem,2.6vw,.85rem)}
+  #game .play{margin-top:4px}
 }
 @media (orientation:landscape) and (max-height:520px){
-  #game .play{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto minmax(0,1fr);gap:4px 10px}
-  #game .board-space{grid-column:2;grid-row:1/3}
-  #game .play aside{grid-column:1;grid-row:2;overflow:visible}
-  #game .field{display:block;margin:0;padding:0;border:0;background:none}
-  #game .field :is(.portraits,p),#game .rules,#game .mission #subtitle{display:none}
+  #game .play{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px 8px}
+  #game .board-space{grid-column:2;grid-row:1}
+  #game .puzzle-controls{align-self:center}
+  #game .field-hud{flex-wrap:wrap}
+  #game .toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #game .mission #subtitle{display:none}
+}
+.header-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.header-actions button:not(.brand){white-space:nowrap;padding-inline:9px;font-size:.82rem}
+.header-actions #save-switch{min-width:0;max-width:15ch;font-size:.82rem}
+body.immersive #game .mission{display:none}
+body.immersive #game{grid-template-rows:minmax(0,1fr)}
+.credit-scene h2{font-family:system-ui,sans-serif;font-weight:350;line-height:1.08}
+.credit-scene .eyebrow{font-weight:450}
+.credit-copy.first-credit{display:flex;flex-direction:column}
+.credit-copy.first-credit h2{order:-1;margin-bottom:4px}
+.credit-copy.first-credit .eyebrow{letter-spacing:.08em;text-transform:none}
+.credit-copy.title-credit h2{font-family:Palatino,"Palatino Linotype",Georgia,serif;font-style:italic;font-weight:400}
+.credit-audio{position:absolute;z-index:2;right:8px;top:8px;background:#11251dba;font-size:.81rem}
+@media(max-width:480px){
+  header{gap:6px}
+  header #home{font-size:.77rem;letter-spacing:0}
+  .header-actions{gap:4px}
+  .header-actions button:not(.brand){font-size:.71rem;padding-inline:5px}
+  .header-actions #save-switch{font-size:.71rem;letter-spacing:0}
 }

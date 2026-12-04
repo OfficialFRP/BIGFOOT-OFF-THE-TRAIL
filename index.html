@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#101b17">
 <title>Bigfoot: Off the Trail</title>
 <link rel="stylesheet" href="style.css">
+<script src="audio.js" defer></script>
 <script src="game.js" defer></script>
 </head>
 <body>
-<header><button id="home" class="brand">Main Menu</button><button id="save-switch" class="brand"></button></header>
+<header><button id="home" class="brand">Main Menu</button><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><button type="button" id="fullscreen">Full screen</button><button id="save-switch" class="brand"></button></div></header>
 <main>
 <section id="menu">
 <div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
@@ -37,14 +38,11 @@
 <span id="meter">Triggered 0 / 3</span>
 <time id="round-time" aria-label="Elapsed time">00:00</time>
 </div>
-<div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button></div>
+<div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button><button id="aid">Safe ×3</button><button id="talk">Talk</button></div>
 <p id="status" role="status"></p>
 </div>
 <div class="board-space"><div id="board" aria-label="Trail puzzle"></div></div>
-<aside>
-<article class="field"><div class="portraits" id="portraits"></div><div><p class="eyebrow" id="speaker"></p><p id="story"></p><div class="actions"><button class="aid" id="aid"></button><button id="talk">Talk</button></div></div></article>
-<p class="rules">Reveal every safe tile and mark each untriggered trap. Numbers show the traps in all eight surrounding tiles. Three triggered traps end the round.</p>
-</aside>
+
 </div>
 </section>
 </main>
@@ -59,6 +57,7 @@
 <div class="credit-copy"><p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2></div>
 </div>
 <button id="credit-skip" aria-label="Skip opening credits" autofocus><span>Tap or click to skip</span></button>
+<button type="button" class="credit-audio" data-sound-toggle>Enable sound</button>
 </dialog>
 <dialog id="saves" aria-labelledby="saves-title">
 <button id="save-x" class="close-window" aria-label="Close save picker">×</button><h2 id="saves-title">Choose a save file</h2><div id="slots"></div><div class="actions"><button id="save-resume">Back to Game</button><button id="save-home">Main Menu</button></div>

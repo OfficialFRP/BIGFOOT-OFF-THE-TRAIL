@@ -36,11 +36,19 @@ const skins = [
 const achievements = [
   { id: 'first', name: 'First Footprints', requirement: 'Clear your first Story chapter', earns: () => mode === 'story' },
   { id: 'unseen', name: 'Gone Without a Trace', requirement: 'Clear a board without a sighting', earns: () => hits === 0 },
-  { id: 'friends', name: 'A Little Help', requirement: 'Clear a board after using an ally hint', earns: () => aidUsed },
+  { id: 'friends', name: 'A Little Help', requirement: 'Clear a board after using an ally hint', earns: () => revealsLeft < revealLimit },
   { id: 'snow', name: 'Snow Tracks', requirement: 'Clear Yellowstone in Story Mode', earns: () => mode === 'story' && stage === 3 },
   { id: 'tide', name: 'Swamp Stomper', requirement: 'Clear Olympic in Story Mode', earns: () => mode === 'story' && stage === 4 },
   { id: 'home', name: 'Home at Last', requirement: 'Finish Story Mode', earns: () => mode === 'story' && stage === parks.length - 1 },
-  { id: 'wanderer', name: 'Weekend Wanderer', requirement: 'Clear three different parks in Free Play', earns: save => save.freeParks.length >= 3 }
+  { id: 'wanderer', name: 'Weekend Wanderer', requirement: 'Clear three different parks in Free Play', earns: save => save.freeParks.length >= 3 },
+  { id: 'weekender', name: 'Trail Day', requirement: 'Clear your first Free Play board', earns: () => mode === 'free' },
+  { id: 'tour', name: 'Park Passport', requirement: 'Clear all six parks in Free Play', earns: save => save.freeParks.length === parks.length },
+  { id: 'desert', name: 'Desert Footprints', requirement: 'Clear Big Bend in Story Mode', earns: () => mode === 'story' && stage === 1 },
+  { id: 'creek', name: 'Across the Creek', requirement: 'Clear the Great Smoky Mountains in Story Mode', earns: () => mode === 'story' && stage === 2 },
+  { id: 'quick', name: 'Quick on Your Feet', requirement: 'Clear a board in under one minute', earns: (save, seconds) => seconds < 60 },
+  { id: 'independent', name: 'Trust Your Tracks', requirement: 'Clear a board without a safe reveal', earns: () => revealsLeft === revealLimit },
+  { id: 'comeback', name: 'Close Call', requirement: 'Clear a board after triggering two traps', earns: () => hits === 2 },
+  { id: 'all-hints', name: 'Good Company', requirement: 'Use all three safe reveals and clear the board', earns: () => revealsLeft === 0 }
 ];
 
 const saveKey = 'bigfoot-save-files-v1';
@@ -69,9 +77,9 @@ try {
 
 let slot = -1;
 const currentSave = () => files[slot];
-const kingMode = () => currentSave()?.name?.toUpperCase() === 'KING JAK';
-const hasAchievement = id => kingMode() || currentSave().achievements.includes(id);
-const storyUnlocked = index => kingMode() || index <= currentSave().unlocked;
+const privilegedSave = () => ['KING JAK', 'QUEEN MARY'].includes(currentSave()?.name?.trim().toUpperCase());
+const hasAchievement = id => privilegedSave() || currentSave().achievements.includes(id);
+const storyUnlocked = index => privilegedSave() || index <= currentSave().unlocked;
 const canEnter = index => mode === 'free' || storyUnlocked(index);
 function persist() {
   try { localStorage.setItem(saveKey, JSON.stringify(files)); } catch {}
@@ -333,7 +341,7 @@ function showGuide(bonus, storyBoard = false) {
     }
     if (bonus) {
       const button = document.createElement('button');
-      button.disabled = storyBoard ? !storyUnlocked(index) : !kingMode() && !currentSave().storyParks.includes(index);
+      button.disabled = storyBoard ? !storyUnlocked(index) : !privilegedSave() && !currentSave().storyParks.includes(index);
       button.textContent = button.disabled ? storyBoard ? 'Locked' : 'Clear this chapter to unlock' :
         storyBoard ? 'Read slides' : 'Replay scenes';
       button.onclick = storyBoard ? () => openStoryBoard(index) :
@@ -413,7 +421,7 @@ function home() {
 }
 
 function canEquip(skin) {
-  return kingMode() || !skin.achievement || currentSave().achievements.includes(skin.achievement);
+  return privilegedSave() || !skin.achievement || currentSave().achievements.includes(skin.achievement);
 }
 
 function showJournal() {
@@ -444,7 +452,7 @@ function showJournal() {
     img.src = `assets/${skin.id}.webp`;
     img.alt = skin.name;
     title.textContent = skin.name;
-    detail.textContent = skin.achievement && kingMode() ? 'Unlocked for KING JAK' : skin.requirement;
+    detail.textContent = skin.achievement && privilegedSave() ? `Unlocked for ${currentSave().name.toUpperCase()}` : skin.requirement;
     button.textContent = equipped ? 'Equipped' : canEquip(skin) ? 'Equip' : 'Locked';
     button.setAttribute('aria-label', `${button.textContent} ${skin.name}`);
     button.disabled = equipped || !canEquip(skin);
@@ -460,7 +468,7 @@ function showJournal() {
 }
 
 const creditCards = [
-  ['PRESENTS', 'Feather Rock Productions'],
+  ['Presents', 'Feather Rock Productions'],
   ['IN ASSOCIATION WITH', 'Team INSPIRE'],
   ['', 'Bigfoot: Off the Trail']
 ];
@@ -474,6 +482,7 @@ function closeCredits() {
   clearTimeout(creditTimer);
   creditFade?.cancel();
   $('credits').close();
+  woodlandAudio.setScene('theme');
   if (firstCredits) {
     firstCredits = false;
     showSaves();
@@ -484,6 +493,9 @@ function renderCredit() {
   const [label, title] = creditCards[creditIndex];
   $('credits-label').textContent = label;
   $('credits-title').textContent = title;
+  const copy = $('credits-title').parentElement;
+  copy.classList.toggle('first-credit', creditIndex === 0);
+  copy.classList.toggle('title-credit', creditIndex === creditCards.length - 1);
   $('credit-overlook').hidden = creditIndex !== creditCards.length - 1;
   $('credits-label').hidden = !label;
   creditFade?.cancel();
@@ -505,10 +517,12 @@ function advanceCredit() {
 function openCredits() {
   creditIndex = 0;
   $('credits').showModal();
+  woodlandAudio.setScene('credits');
   renderCredit();
 }
 
-let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, aidUsed, route, connected;
+let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, revealsLeft, route, connected;
+const revealLimit = 3;
 const trapLimit = 3;
 let startedAt = null;
 let clockInterval;
@@ -531,6 +545,7 @@ function stopClock() {
 }
 
 function selection(nextMode) {
+  woodlandAudio.effect('menu');
   home();
   mode = nextMode;
   $('selection-title').textContent = mode === 'story' ? 'Story chapters' : 'Free Play · Choose a park';
@@ -669,7 +684,9 @@ function render() {
   const flags = tiles.filter(tile => tile.marked).length;
   $('meter').textContent = `Triggered ${hits} / ${trapLimit}`;
   $('hazards').textContent = `Traps left ${captured ? 0 : Math.max(0, traps - hits - flags)}`;
-  $('aid').disabled = !started || aidUsed || ended;
+  $('aid').textContent = `Safe ×${revealsLeft}`;
+  $('aid').setAttribute('aria-label', `Reveal one safe tile, ${revealsLeft} remaining`);
+  $('aid').disabled = !started || revealsLeft === 0 || ended;
 }
 
 function act(index, mark = marking) {
@@ -681,6 +698,7 @@ function act(index, mark = marking) {
     updateClock();
     clockInterval = setInterval(updateClock, 250);
     openTile(start);
+    woodlandAudio.effect('step');
     $('status').textContent = 'Reveal every safe tile. Mark the traps.';
     render();
     checkResult();
@@ -688,15 +706,18 @@ function act(index, mark = marking) {
   }
   if (mark) {
     tile.marked = !tile.marked;
+    woodlandAudio.effect(tile.marked ? 'mark' : 'unmark');
     $('status').textContent = tile.marked ? 'Suspicious spot marked.' : 'Marker removed.';
   } else if (tile.marked) {
     $('status').textContent = 'Remove the marker before revealing this tile.';
   } else if (tile.danger) {
     tile.open = true;
     hits++;
+    woodlandAudio.effect('trap');
     $('status').textContent = 'Bear trap triggered.';
   } else {
     openTile(index);
+    woodlandAudio.effect('reveal');
     $('status').textContent = 'Keep clearing safe tiles and marking traps.';
   }
   render();
@@ -710,7 +731,9 @@ function checkResult() {
 
 function finish(won) {
   ended = true;
+  const seconds = (performance.now() - startedAt) / 1000;
   const elapsed = stopClock();
+  woodlandAudio.effect(won ? 'win' : 'captured');
   $('status').textContent = won ? 'Board cleared.' : 'Captured. Hidden traps are now visible.';
   render();
   const finalChapter = stage === parks.length - 1;
@@ -723,7 +746,7 @@ function finish(won) {
       while (save.unlocked < parks.length - 1 && save.storyParks.includes(save.unlocked)) save.unlocked++;
     }
     for (const item of achievements) {
-      if (!save.achievements.includes(item.id) && item.earns(save)) {
+      if (!save.achievements.includes(item.id) && item.earns(save, seconds)) {
         save.achievements.push(item.id);
         const skin = skins.find(option => option.achievement === item.id);
         earned.push(skin ? `${item.name} and the ${skin.name} skin` : item.name);
@@ -777,7 +800,7 @@ function launch(index, arrival = true) {
   width = level.size;
   hits = 0;
   ended = false;
-  aidUsed = false;
+  revealsLeft = revealLimit;
   setMark(false);
   generate();
   if ($('selection').open) $('selection').close();
@@ -787,19 +810,10 @@ function launch(index, arrival = true) {
   $('chapter').textContent = mode === 'story' ? `CHAPTER ${index + 1} / ${parks.length}` : 'FREE PLAY';
   $('park').textContent = level.name;
   $('subtitle').textContent = mode === 'story' ? level.title : 'Clear the board and identify every trap';
-  $('speaker').textContent = mode === 'story' ? 'ON THE TRAIL' : 'TRAIL GUIDE';
-  $('story').textContent = mode === 'story' ? level.story : 'All parks are open. Take your time and follow the numbered clues to the exit.';
-  $('aid').textContent = mode === 'story' ? level.aid : 'Reveal one safe step';
   const skin = playerSkin();
   $('talk').hidden = mode !== 'story';
   $('board').dataset.park = index;
   $('board').style.setProperty('--player-image', `url('assets/${skin.id}.webp')`);
-  $('portraits').replaceChildren(...[...new Set(['bigfoot', ...level.allies])].map(name => {
-    const sprite = document.createElement('img');
-    sprite.src = `assets/${name === 'bigfoot' ? skin.id : name}.webp`;
-    sprite.alt = { nessie: 'Loch Ness Monster', alien: 'Green alien', bigfoot: skin.name }[name] || name;
-    return sprite;
-  }));
   $('status').textContent = 'Tap or click Bigfoot to start the round.';
   $('board').style.gridTemplateColumns = `repeat(${width}, minmax(0, 1fr))`;
   buttons = tiles.map(tile => {
@@ -929,6 +943,7 @@ function moveSlide(step) {
   const next = scenePosition + step;
   if (next < 0 || next >= sceneLines.length) return;
   scenePosition = next;
+  woodlandAudio.effect('dialogue');
   renderConversation();
 }
 
@@ -1009,15 +1024,46 @@ $('conversation').addEventListener('cancel', event => {
 $('boots').onclick = () => setMark(false);
 $('flag').onclick = () => setMark(true);
 $('aid').onclick = () => {
-  if (ended || aidUsed || !tiles[start].open) return;
-  const next = route.find(index => !tiles[index].open) ?? tiles.find(tile => !tile.blocked && !tile.danger && !tile.open)?.index;
-  if (next === undefined) return;
-  aidUsed = true;
-  tiles[next].marked = false;
-  openTile(next);
+  if (ended || revealsLeft === 0 || !tiles[start].open) return;
+  const safe = tile => !tile.blocked && !tile.danger && !tile.open;
+  const tile = tiles.find(tile => safe(tile) && !tile.marked) ?? tiles.find(safe);
+  if (!tile) return;
+  revealsLeft--;
+  tile.marked = false;
+  tile.open = true;
+  woodlandAudio.effect('hint');
   $('status').textContent = 'One safe tile revealed.';
   render();
   checkResult();
 };
+
+function updateFullScreenButton() {
+  const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement ||
+    document.body.classList.contains('immersive'));
+  $('fullscreen').textContent = active ? 'Exit full screen' : 'Full screen';
+  $('fullscreen').setAttribute('aria-pressed', String(active));
+}
+
+$('fullscreen').onclick = async () => {
+  const root = document.documentElement;
+  if (document.body.classList.contains('immersive')) {
+    document.body.classList.remove('immersive');
+  } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) await exit.call(document);
+  } else {
+    const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+    try {
+      if (!enter) document.body.classList.add('immersive');
+      else await enter.call(root);
+    } catch {
+      document.body.classList.add('immersive');
+    }
+  }
+  updateFullScreenButton();
+};
+document.addEventListener('fullscreenchange', updateFullScreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullScreenButton);
+updateFullScreenButton();
 
 openCredits();
