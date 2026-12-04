@@ -99,3 +99,36 @@ dialog>.close-window{position:absolute;z-index:2;top:8px;right:8px;background:#1
 #conversation .conversation-copy::before{content:'';position:absolute;top:-12px;left:45%;width:17px;height:17px;transform:rotate(45deg);background:#fff2cb;border-top:3px solid #17271f;border-left:3px solid #17271f}
 #conversation .conversation-copy h2{color:#28472a;font:800 1.16rem Georgia,serif}
 @media(max-width:380px){.toolbar button{padding-inline:7px;font-size:.85rem}#conversation .actions button{padding-inline:9px}}
+#result{padding:0}
+.result-copy{padding:20px}
+#result.finale{width:min(760px,calc(100% - 28px));max-width:none}
+#home-at-last-art{aspect-ratio:16/9;background:#141e16}
+#home-at-last-art img{display:block;width:100%;height:100%;object-fit:contain}
+#result.finale h2{padding:0;margin:0 0 8px;color:var(--gold);font:800 clamp(1.75rem,6vw,3rem)/1.08 Georgia,serif}
+#result.finale p{margin:0 0 16px;line-height:1.45}
+dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
+@media(max-width:680px){
+  main{padding-inline:8px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  header{height:48px;padding-inline:12px}
+  #menu:has(#selection:not([hidden])) .hero{display:none}
+  .hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .actions button{padding-inline:8px}
+  .mission{min-height:80px}
+  .play{margin-top:8px}
+  .toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .toolbar button{min-width:0;padding-inline:3px}
+  #board{gap:2px;padding:4px}
+  #status{min-height:2.25em;margin:5px 0}
+  .tile{font-size:clamp(.82rem,4.2vw,1.3rem)}
+  #conversation .actions,#result .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #conversation .actions button,#result .actions button{padding-inline:6px}
+  .conversation-scene{height:clamp(115px,29dvh,210px)}
+  #slots input{font-size:1rem}
+  .result-copy{padding:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #result.finale{max-width:600px}
+  #home-at-last-art img{max-height:48dvh}
+  #home-at-last-art{aspect-ratio:auto}
+  .conversation-scene{height:26dvh}
+}

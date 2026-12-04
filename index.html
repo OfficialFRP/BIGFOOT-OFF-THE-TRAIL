@@ -18,8 +18,8 @@
 <section id="journal" hidden>
 <div class="panel-nav"><button id="journal-back">Back</button><button id="journal-x" class="close-window" aria-label="Close achievements and skins">×</button></div>
 <h1>Achievements &amp; Skins</h1>
-<h2>Achievements</h2><div id="achievements" class="card-grid"></div>
 <h2>Bigfoot skins</h2><div id="skins" class="card-grid"></div>
+<h2>Achievements</h2><div id="achievements" class="card-grid"></div>
 </section>
 <section id="field-guide" hidden>
 <div class="panel-nav"><button id="guide-back">Back</button><button id="guide-x" class="close-window" aria-label="Close field guide">×</button></div>
@@ -60,6 +60,13 @@
 </div>
 <div class="actions"><button id="conversation-back">Back</button><button id="conversation-next" class="primary">Next</button><button id="conversation-skip">Skip dialogue</button><button id="conversation-home">Main Menu</button></div>
 </dialog>
-<dialog id="result" aria-labelledby="result-title"><button id="result-x" class="close-window" aria-label="Close results">×</button><h2 id="result-title"></h2><p id="result-text"></p><div class="actions"><button class="primary" id="again"></button><button id="parks-back">Back to parks</button><button id="result-home">Main Menu</button></div></dialog>
+<dialog id="result" aria-labelledby="result-title">
+<button id="result-x" class="close-window" aria-label="Close results">×</button>
+<div id="home-at-last-art" hidden></div>
+<div class="result-copy">
+<h2 id="result-title"></h2><p id="result-text"></p>
+<div class="actions"><button class="primary" id="again"></button><button id="parks-back">Back to parks</button><button id="result-home">Main Menu</button></div>
+</div>
+</dialog>
 </body>
 </html>

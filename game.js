@@ -295,7 +295,7 @@ function home() {
 }
 
 function canEquip(skin) {
-  return !skin.achievement || hasAchievement(skin.achievement);
+  return kingMode() || !skin.achievement || currentSave().achievements.includes(skin.achievement);
 }
 
 function showJournal() {
@@ -314,22 +314,24 @@ function showJournal() {
     card.append(title, detail, state);
     return card;
   }));
+  const equippedSkin = playerSkin().id;
   $('skins').replaceChildren(...skins.map(skin => {
     const card = document.createElement('article');
     const img = document.createElement('img');
     const title = document.createElement('strong');
     const detail = document.createElement('p');
     const button = document.createElement('button');
-    const equipped = currentSave().skin === skin.id;
+    const equipped = equippedSkin === skin.id;
     card.className = 'collection-card skin-card';
     img.src = `assets/${skin.id}.webp`;
     img.alt = skin.name;
     title.textContent = skin.name;
-    detail.textContent = skin.requirement;
+    detail.textContent = skin.achievement && kingMode() ? 'Unlocked for KING JAK' : skin.requirement;
     button.textContent = equipped ? 'Equipped' : canEquip(skin) ? 'Equip' : 'Locked';
     button.setAttribute('aria-label', `${button.textContent} ${skin.name}`);
     button.disabled = equipped || !canEquip(skin);
     button.onclick = () => {
+      if (!canEquip(skin)) return;
       currentSave().skin = skin.id;
       persist();
       showJournal();
@@ -558,8 +560,21 @@ function finish(won) {
     }
     persist();
   }
-  $('result-title').textContent = won ? finalChapter && mode === 'story' ? 'Home at last' : 'You made it through' : 'The rangers closed in';
+  const finale = won && mode === 'story' && finalChapter;
+  const art = $('home-at-last-art');
+  art.hidden = !finale;
+  if (finale && !art.firstElementChild) {
+    const image = document.createElement('img');
+    image.src = 'assets/home-at-last.webp';
+    image.alt = 'Bigfoot hugs his cub and family in a sunlit forest clearing outside their den.';
+    image.width = 1280;
+    image.height = 720;
+    art.append(image);
+  }
+  $('result').classList.toggle('finale', finale);
+  $('result-title').textContent = won ? finale ? 'Home at Last' : 'You made it through' : 'The rangers closed in';
   $('result-text').textContent = won ? mode === 'story' ? level.end : 'Your safe route is complete.' : 'Try another route and watch the numbered clues.';
+  if (finale) $('result-text').textContent = 'Back at the family den, Bigfoot pulls his cub close. They’ll leave the next set of footprints together.';
   if (earned.length) $('result-text').textContent += ` Unlocked: ${earned.join(', ')}.`;
   $('again').textContent = won && mode === 'story' && !finalChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
   $('again').onclick = () => {
