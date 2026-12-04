@@ -31,15 +31,19 @@
 <section id="game" hidden>
 <div class="mission" id="mission"><div><p class="eyebrow" id="chapter"></p><h1 id="park"></h1><p id="subtitle"></p></div></div>
 <div class="play">
-<div class="puzzle">
+<div class="puzzle-controls">
+<div class="field-hud">
+<strong id="hazards">Traps left 0</strong>
+<span id="meter">Triggered 0 / 3</span>
+<time id="round-time" aria-label="Elapsed time">00:00</time>
+</div>
 <div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button></div>
 <p id="status" role="status"></p>
-<div id="board" aria-label="Trail puzzle"></div>
-<p class="rules"><strong>✦ Exit</strong> · Reveal a safe path to the exit using up, down, left, and right. Numbers count <img class="trap-icon" src="assets/bear-trap.svg" alt=""> bear traps in all eight surrounding tiles. Mark suspected traps.</p>
 </div>
+<div class="board-space"><div id="board" aria-label="Trail puzzle"></div></div>
 <aside>
 <article class="field"><div class="portraits" id="portraits"></div><div><p class="eyebrow" id="speaker"></p><p id="story"></p><div class="actions"><button class="aid" id="aid"></button><button id="talk">Talk</button></div></div></article>
-<article class="objective"><strong id="meter"></strong><p id="hazards"></p></article>
+<p class="rules">Reveal every safe tile and mark each untriggered trap. Numbers show the traps in all eight surrounding tiles. Three triggered traps end the round.</p>
 </aside>
 </div>
 </section>
@@ -88,8 +92,8 @@
 <button id="result-x" class="close-window" aria-label="Close results">×</button>
 <div id="home-at-last-art" hidden></div>
 <div class="result-copy">
-<h2 id="result-title"></h2><p id="result-text"></p>
-<div class="actions" id="result-options"><button class="primary" id="again"></button><button id="parks-back">Back to parks</button><button id="result-home">Main Menu</button></div>
+<h2 id="result-title"></h2><p id="result-text"></p><p id="result-time"></p>
+<div class="actions" id="result-options"><button class="primary" id="again"></button><button id="review-board" hidden>Review board</button><button id="parks-back">Back to parks</button><button id="result-home">Main Menu</button></div>
 </div>
 </dialog>
 </body>

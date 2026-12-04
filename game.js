@@ -403,6 +403,7 @@ function closeConversation() {
 }
 
 function home() {
+  stopClock();
   $('game').hidden = true;
   $('journal').hidden = true;
   $('field-guide').hidden = true;
@@ -508,7 +509,26 @@ function openCredits() {
 }
 
 let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, aidUsed, route, connected;
-const limit = () => mode === 'story' ? 3 : Infinity;
+const trapLimit = 3;
+let startedAt = null;
+let clockInterval;
+
+function updateClock() {
+  const seconds = startedAt === null ? 0 : Math.floor((performance.now() - startedAt) / 1000);
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const remainder = String(seconds % 60).padStart(2, '0');
+  const value = `${minutes}:${remainder}`;
+  $('round-time').textContent = value;
+  $('round-time').dateTime = `PT${seconds}S`;
+  return value;
+}
+
+function stopClock() {
+  clearInterval(clockInterval);
+  const value = updateClock();
+  startedAt = null;
+  return value;
+}
 
 function selection(nextMode) {
   home();
@@ -520,7 +540,7 @@ function selection(nextMode) {
     button.style.backgroundImage = `linear-gradient(0deg,#0a170ff0,#0a170f34),url('assets/park-${index}.webp')`;
     button.disabled = !canEnter(index);
     const subtitle = document.createElement('small');
-    subtitle.textContent = button.disabled ? 'Locked' : mode === 'story' ? park.title : `${park.size} × ${park.size} · Unlimited sightings`;
+    subtitle.textContent = button.disabled ? 'Locked' : mode === 'story' ? park.title : `${park.size} × ${park.size} · 3-trap limit`;
     button.append(park.name, subtitle);
     button.onclick = () => launch(index);
     return button;
@@ -611,22 +631,31 @@ function updatePath() {
 function render() {
   updatePath();
   const started = tiles[start].open;
+  const captured = ended && hits >= trapLimit;
   $('board').classList.toggle('playing', started);
-  $('flag').disabled = !started;
+  $('flag').disabled = !started || ended;
+  $('boots').disabled = ended;
   tiles.forEach((tile, index) => {
     const button = buttons[index];
     const role = index === start ? 'start' : index === exit ? 'exit' : tile.cache ? 'cache' : '';
     const dead = tile.open && !role && !tile.count && !tile.danger;
-    button.className = ['tile', role, tile.blocked && 'blocked', tile.open && 'open', tile.marked && 'marked', dead && 'dead',
-      tile.open && tile.danger && 'hit', connected.has(index) && 'connected'].filter(Boolean).join(' ');
+    const revealedTrap = tile.danger && (tile.open || captured);
+    const hiddenTrap = captured && tile.danger && !tile.open;
+    const incorrect = captured && tile.marked && !tile.danger;
+    button.className = ['tile', role, tile.blocked && 'blocked', tile.open && 'open', tile.marked && !revealedTrap && 'marked',
+      dead && 'dead', revealedTrap && 'hit', hiddenTrap && 'trap-found', incorrect && 'incorrect',
+      connected.has(index) && 'connected'].filter(Boolean).join(' ');
     let glyph = role === 'exit' ? '✦' : tile.cache ? '◎' : '';
     let label = role === 'start' ? 'Bigfoot, start round' : role === 'exit' ? 'Exit, covered' : tile.cache ? 'Crop circle, covered' : 'Covered';
     if (tile.blocked) {
       glyph = level.tide ? '◉' : '≋';
       label = level.obstacle;
+    } else if (revealedTrap) {
+      glyph = '';
+      label = hiddenTrap ? 'Hidden bear trap revealed' : 'Triggered bear trap';
     } else if (tile.marked) {
-      glyph = '⚑';
-      label = 'Marked';
+      glyph = incorrect ? '×' : '⚑';
+      label = incorrect ? 'Incorrect marker' : 'Marked';
     } else if (tile.open) {
       glyph = tile.danger ? '' : tile.count || ({ cache: '◎', start: '◈', exit: '✦' }[role] || '');
       label = tile.danger ? 'Bear trap' : `${role ? role + ', ' : ''}${tile.count} adjacent bear traps`;
@@ -634,10 +663,12 @@ function render() {
     button.textContent = glyph;
     button.dataset.count = tile.open && !tile.danger ? tile.count : '';
     button.setAttribute('aria-label', `Row ${Math.floor(index / width) + 1}, column ${index % width + 1}. ${label}`);
-    button.disabled = Boolean(tile.blocked || (!started && index !== start));
+    button.disabled = Boolean(ended || tile.blocked || (!started && index !== start));
   });
-  $('meter').textContent = mode === 'story' ? `Sightings ${hits} / 3` : `Sightings ${hits} · Unlimited`;
-  $('hazards').textContent = `${tiles.filter(tile => tile.danger).length} bear traps · ${tiles.filter(tile => tile.marked).length} marked`;
+  const traps = tiles.filter(tile => tile.danger).length;
+  const flags = tiles.filter(tile => tile.marked).length;
+  $('meter').textContent = `Triggered ${hits} / ${trapLimit}`;
+  $('hazards').textContent = `Traps left ${captured ? 0 : Math.max(0, traps - hits - flags)}`;
   $('aid').disabled = !started || aidUsed || ended;
 }
 
@@ -646,9 +677,13 @@ function act(index, mark = marking) {
   if ($('conversation').open || ended || tile.open || tile.blocked) return;
   if (!tiles[start].open) {
     if (index !== start || mark) return;
-    tile.open = true;
-    $('status').textContent = 'Connect Bigfoot’s starting tile to the exit.';
+    startedAt = performance.now();
+    updateClock();
+    clockInterval = setInterval(updateClock, 250);
+    openTile(start);
+    $('status').textContent = 'Reveal every safe tile. Mark the traps.';
     render();
+    checkResult();
     return;
   }
   if (mark) {
@@ -659,22 +694,25 @@ function act(index, mark = marking) {
   } else if (tile.danger) {
     tile.open = true;
     hits++;
-    $('status').textContent = level.tide ? 'A trap snapped. A ranger boat heard it through the spray.' : 'A trap snapped. A ranger heard it.';
+    $('status').textContent = 'Bear trap triggered.';
   } else {
     openTile(index);
-    $('status').textContent = index === exit ? 'Connect the exit to your starting tile.' : 'Keep following the safe ground.';
+    $('status').textContent = 'Keep clearing safe tiles and marking traps.';
   }
   render();
   checkResult();
 }
 
 function checkResult() {
-  if (hits >= limit()) finish(false);
-  else if (connected.has(exit)) finish(true);
+  if (hits >= trapLimit) finish(false);
+  else if (tiles.every(tile => tile.blocked || tile.open || (tile.danger && tile.marked))) finish(true);
 }
 
 function finish(won) {
   ended = true;
+  const elapsed = stopClock();
+  $('status').textContent = won ? 'Board cleared.' : 'Captured. Hidden traps are now visible.';
+  render();
   const finalChapter = stage === parks.length - 1;
   const earned = [];
   if (won) {
@@ -705,8 +743,11 @@ function finish(won) {
     art.append(image);
   }
   $('result').classList.toggle('finale', finale);
-  $('result-title').textContent = won ? finale ? 'Home at Last' : 'You made it through' : 'The rangers closed in';
-  $('result-text').textContent = won ? mode === 'story' ? level.end : 'Your safe route is complete.' : 'Try another route and watch the numbered clues.';
+  $('result').classList.toggle('captured', !won);
+  $('review-board').hidden = won;
+  $('result-time').textContent = `Time ${elapsed}`;
+  $('result-title').textContent = won ? finale ? 'Home at Last' : 'You made it through' : 'Captured';
+  $('result-text').textContent = won ? mode === 'story' ? level.end : 'Every safe tile and bear trap has been identified.' : 'Three traps triggered. Review the board to see where the other traps were hidden.';
   if (finale) $('result-text').textContent = 'Back at the family den, Bigfoot pulls his cub close. They’ll leave the next set of footprints together.';
   if (earned.length) $('result-text').textContent += ` Unlocked: ${earned.join(', ')}.`;
   $('again').textContent = won && mode === 'story' && !finalChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
@@ -729,6 +770,8 @@ function setMark(value) {
 
 function launch(index, arrival = true) {
   if (!canEnter(index)) return;
+  stopClock();
+  updateClock();
   stage = index;
   level = parks[index];
   width = level.size;
@@ -743,7 +786,7 @@ function launch(index, arrival = true) {
   $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/park-${index}.webp')`;
   $('chapter').textContent = mode === 'story' ? `CHAPTER ${index + 1} / ${parks.length}` : 'FREE PLAY';
   $('park').textContent = level.name;
-  $('subtitle').textContent = mode === 'story' ? level.title : 'Find a safe trail on a fresh board';
+  $('subtitle').textContent = mode === 'story' ? level.title : 'Clear the board and identify every trap';
   $('speaker').textContent = mode === 'story' ? 'ON THE TRAIL' : 'TRAIL GUIDE';
   $('story').textContent = mode === 'story' ? level.story : 'All parks are open. Take your time and follow the numbered clues to the exit.';
   $('aid').textContent = mode === 'story' ? level.aid : 'Reveal one safe step';
@@ -835,6 +878,10 @@ $('result').addEventListener('cancel', event => {
   $('parks-back').onclick();
 });
 $('result-x').onclick = $('parks-back').onclick;
+$('review-board').onclick = () => {
+  $('result').close();
+  $('retry').focus({ preventScroll: true });
+};
 $('result-home').onclick = () => {
   $('result').close();
   home();
@@ -864,7 +911,7 @@ const optionSelectors = {
   journal: '#skins button',
   'field-guide': '#bonus-tabs:not([hidden]) button:not([hidden]), #guide-cards a, #guide-cards button',
   slots: 'form button',
-  'result-options': 'button'
+  'result-options': 'button:not([hidden])'
 };
 const optionFocus = new Map();
 
@@ -962,8 +1009,8 @@ $('conversation').addEventListener('cancel', event => {
 $('boots').onclick = () => setMark(false);
 $('flag').onclick = () => setMark(true);
 $('aid').onclick = () => {
-  if (!tiles[start].open) return;
-  const next = route.find(index => !tiles[index].open);
+  if (ended || aidUsed || !tiles[start].open) return;
+  const next = route.find(index => !tiles[index].open) ?? tiles.find(tile => !tile.blocked && !tile.danger && !tile.open)?.index;
   if (next === undefined) return;
   aidUsed = true;
   tiles[next].marked = false;
