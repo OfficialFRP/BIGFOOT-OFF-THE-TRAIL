@@ -80,7 +80,12 @@ const currentSave = () => files[slot];
 const privilegedSave = () => ['KING JAK', 'QUEEN MARY'].includes(currentSave()?.name?.trim().toUpperCase());
 const hasAchievement = id => privilegedSave() || currentSave().achievements.includes(id);
 const storyUnlocked = index => privilegedSave() || index <= currentSave().unlocked;
-const canEnter = index => mode === 'free' || storyUnlocked(index);
+function canEnter(index) {
+  if (mode === 'story') return storyUnlocked(index);
+  const save = currentSave();
+  const current = save.currentStoryPark ?? save.unlocked;
+  return save.storyParks.includes(index) || index === (storyUnlocked(current) ? current : save.unlocked);
+}
 function persist() {
   try { localStorage.setItem(saveKey, JSON.stringify(files)); } catch {}
 }
@@ -498,6 +503,7 @@ function renderCredit() {
   copy.classList.toggle('title-credit', creditIndex === creditCards.length - 1);
   $('credit-overlook').hidden = creditIndex !== creditCards.length - 1;
   $('credits-label').hidden = !label;
+  $('credit-inspire').hidden = creditIndex !== 1;
   creditFade?.cancel();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     creditFade = $('credits-title').parentElement.animate([
@@ -555,7 +561,9 @@ function selection(nextMode) {
     button.style.backgroundImage = `linear-gradient(0deg,#0a170ff0,#0a170f34),url('assets/park-${index}.webp')`;
     button.disabled = !canEnter(index);
     const subtitle = document.createElement('small');
-    subtitle.textContent = button.disabled ? 'Locked' : mode === 'story' ? park.title : `${park.size} × ${park.size} · 3-trap limit`;
+    subtitle.textContent = button.disabled
+      ? mode === 'free' ? 'Reach this park in Story Mode' : 'Locked'
+      : mode === 'story' ? park.title : `${park.size} × ${park.size} · 3-trap limit`;
     button.append(park.name, subtitle);
     button.onclick = () => launch(index);
     return button;
@@ -744,6 +752,7 @@ function finish(won) {
     if (!cleared.includes(stage)) cleared.push(stage);
     if (mode === 'story') {
       while (save.unlocked < parks.length - 1 && save.storyParks.includes(save.unlocked)) save.unlocked++;
+      if (save.currentStoryPark === stage) delete save.currentStoryPark;
     }
     for (const item of achievements) {
       if (!save.achievements.includes(item.id) && item.earns(save, seconds)) {
@@ -768,16 +777,24 @@ function finish(won) {
   $('result').classList.toggle('finale', finale);
   $('result').classList.toggle('captured', !won);
   $('review-board').hidden = won;
+  $('parks-back').hidden = finale;
+  $('result-home').hidden = finale;
+  $('result-x').hidden = finale;
   $('result-time').textContent = `Time ${elapsed}`;
   $('result-title').textContent = won ? finale ? 'Home at Last' : 'You made it through' : 'Captured';
   $('result-text').textContent = won ? mode === 'story' ? level.end : 'Every safe tile and bear trap has been identified.' : 'Three traps triggered. Review the board to see where the other traps were hidden.';
   if (finale) $('result-text').textContent = 'Back at the family den, Bigfoot pulls his cub close. They’ll leave the next set of footprints together.';
   if (earned.length) $('result-text').textContent += ` Unlocked: ${earned.join(', ')}.`;
-  $('again').textContent = won && mode === 'story' && !finalChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
+  const nextChapter = won && mode === 'story' && !finalChapter;
+  $('again').textContent = finale ? 'Continue' : nextChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
   $('again').onclick = () => {
     $('result').close();
-    const nextChapter = won && mode === 'story' && !finalChapter;
-    launch(nextChapter ? stage + 1 : stage, nextChapter);
+    if (finale) {
+      home();
+      $('story-thanks').showModal();
+    } else {
+      launch(nextChapter ? stage + 1 : stage, nextChapter);
+    }
   };
   $('aid').disabled = true;
   const showResult = () => $('result').showModal();
@@ -793,6 +810,11 @@ function setMark(value) {
 
 function launch(index, arrival = true) {
   if (!canEnter(index)) return;
+  const save = currentSave();
+  if (mode === 'story' && !save.storyParks.includes(index) && save.currentStoryPark !== index) {
+    save.currentStoryPark = index;
+    persist();
+  }
   stopClock();
   updateClock();
   stage = index;
@@ -889,9 +911,11 @@ $('parks-back').onclick = () => {
 };
 $('result').addEventListener('cancel', event => {
   event.preventDefault();
-  $('parks-back').onclick();
+  if ($('result').classList.contains('finale')) $('again').onclick();
+  else $('parks-back').onclick();
 });
 $('result-x').onclick = $('parks-back').onclick;
+$('thanks-home').onclick = () => $('story-thanks').close();
 $('review-board').onclick = () => {
   $('result').close();
   $('retry').focus({ preventScroll: true });
@@ -954,7 +978,7 @@ function nextSlide() {
 }
 
 function navigate(step, vertical = false) {
-  if ($('credits').open) return false;
+  if ($('credits').open || $('story-thanks').open) return false;
   if ($('cryptid-detail').open) {
     if (vertical) return false;
     showCryptid(cryptidIndex + step);
@@ -981,6 +1005,11 @@ document.addEventListener('keydown', event => {
     return;
   }
   const key = event.key.toLowerCase();
+  if (key === 'f' && !event.repeat) {
+    event.preventDefault();
+    toggleFullScreen();
+    return;
+  }
   if ((key !== 'r' && key !== 'e') || event.repeat || $('game').hidden) return;
   event.preventDefault();
   if (key === 'e') endGame();
@@ -1044,7 +1073,7 @@ function updateFullScreenButton() {
   $('fullscreen').setAttribute('aria-pressed', String(active));
 }
 
-$('fullscreen').onclick = async () => {
+async function toggleFullScreen() {
   const root = document.documentElement;
   if (document.body.classList.contains('immersive')) {
     document.body.classList.remove('immersive');
@@ -1061,7 +1090,8 @@ $('fullscreen').onclick = async () => {
     }
   }
   updateFullScreenButton();
-};
+}
+$('fullscreen').onclick = toggleFullScreen;
 document.addEventListener('fullscreenchange', updateFullScreenButton);
 document.addEventListener('webkitfullscreenchange', updateFullScreenButton);
 updateFullScreenButton();

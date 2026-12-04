@@ -5,7 +5,7 @@ A wilderness puzzle adventure from Feather Rock Productions. Read clues in the s
 Open `index.html` in a browser or serve the repository with `python3 -m http.server`. The game uses plain HTML, CSS, and JavaScript and has no build step.
 
 - **Story Mode** follows six national park chapters, from Shenandoah to Mount Rainier. Three triggered traps end a run. Each of the three browser-local save files tracks chapter progress, achievements, and equipped skin.
-- **Free Play** opens every park immediately, with fresh boards and the same three-trap limit.
+- **Free Play** opens the current Story Mode park and any parks already cleared in Story Mode, with fresh boards and the same three-trap limit.
 - **Conversations** Story chapters have illustrated arrival and departure scenes. Use Talk to replay the arrival scene during a chapter.
 - **Save names** Enter or edit a name in the save picker and select Start or Load. Saves named `KING JAK` or `QUEEN MARY` have access to all chapters, achievements, skins, and bonus replays.
 - **Skins** Clear Yellowstone in Story Mode for the Abominable Snowman and Olympic for the Skunk Ape. Equip them under Achievements & Skins.
@@ -24,4 +24,4 @@ On phones, use the Reveal and Mark buttons above the board. Tap the dialogue art
 
 Choose a park from the Story Mode or Free Play popup. Every board starts covered. Tap or click Bigfoot to begin.
 
-Use Full screen to enlarge the board. The audio toggle controls the original woodland score and sounds. The opening music can be enabled from the credit screen when a browser requires a tap.
+Use Full screen or press F to toggle fullscreen. The audio toggle controls the original woodland score and sounds. The opening music can be enabled from the credit screen when a browser requires a tap.

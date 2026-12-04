@@ -10,7 +10,7 @@
 <script src="game.js" defer></script>
 </head>
 <body>
-<header><button id="home" class="brand">Main Menu</button><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><button type="button" id="fullscreen">Full screen</button><button id="save-switch" class="brand"></button></div></header>
+<header><nav class="header-nav" aria-label="Game and partner"><button id="home" class="brand">Main Menu</button><a class="inspire-link" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" aria-label="Team INSPIRE clothing website">INSPIRE</a></nav><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><button type="button" id="fullscreen" title="Toggle full screen (F)">Full screen</button><button id="save-switch" class="brand"></button></div></header>
 <main>
 <section id="menu">
 <div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
@@ -54,7 +54,7 @@
 <dialog id="credits" aria-labelledby="credits-title">
 <div id="credit-scene" class="credit-scene">
 <img id="credit-overlook" src="assets/credits-overlook.webp" alt="" hidden>
-<div class="credit-copy"><p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2></div>
+<div class="credit-copy"><p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2><a id="credit-inspire" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" hidden>inspireclothing.art</a></div>
 </div>
 <button id="credit-skip" aria-label="Skip opening credits" autofocus><span>Tap or click to skip</span></button>
 <button type="button" class="credit-audio" data-sound-toggle>Enable sound</button>
@@ -93,6 +93,12 @@
 <div class="result-copy">
 <h2 id="result-title"></h2><p id="result-text"></p><p id="result-time"></p>
 <div class="actions" id="result-options"><button class="primary" id="again"></button><button id="review-board" hidden>Review board</button><button id="parks-back">Back to parks</button><button id="result-home">Main Menu</button></div>
+</div>
+</dialog>
+<dialog id="story-thanks" aria-labelledby="story-thanks-title">
+<div class="thanks-slide">
+<h2 id="story-thanks-title">Thanks for playing</h2>
+<button id="thanks-home" class="primary">Main Menu</button>
 </div>
 </dialog>
 </body>
