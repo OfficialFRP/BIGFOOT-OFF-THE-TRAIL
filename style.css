@@ -135,13 +135,9 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
   .conversation-scene{height:26dvh}
 }
 
-.option-arrows,.scene-arrows{display:flex;gap:6px;margin-block:7px}
 .nav-arrow{min-width:44px;padding-inline:10px;font-size:1.1rem;line-height:1}
-#conversation .scene-arrows{margin:0;grid-column:1/-1}
-#conversation .scene-arrows button{flex:1}
 #conversation .scene-progress{margin:4px 0 0;color:#405748;font-size:.79rem}
 #menu-options{max-width:430px}
-#menu-options + .option-arrows{margin-bottom:0}
 @media(max-width:680px){
   .hero{align-items:end;min-height:440px;background-image:linear-gradient(0deg,#0c1814f5 4%,#0c1814c9 38%,#0c181422 78%),url('assets/hero.webp');background-position:center}
 }
@@ -161,3 +157,7 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 #cryptid-detail h2{margin-bottom:8px}
 #cryptid-detail p{line-height:1.45}
 #cryptid-detail a{color:var(--gold);display:inline-flex;align-items:center;min-height:44px}
+
+.conversation-keys{margin:0 17px 8px;color:var(--muted);font-size:.85rem}
+.cryptid-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#cryptid-detail .cryptid-nav h2{margin:0;text-align:center;font-size:clamp(1rem,4vw,1.45rem)}

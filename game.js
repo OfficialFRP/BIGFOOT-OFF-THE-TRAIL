@@ -229,7 +229,10 @@ const cryptidDetails = {
   cub: ['Little Foot marks the way with bent ferns, a pinecone, and small footprints. Those trail signs connect the chapters.', 'Bigfoot’s search for Little Foot leads to the final reunion at the family den.']
 };
 
-function showCryptid([asset, name, description, source]) {
+let cryptidIndex = 0;
+function showCryptid(index) {
+  cryptidIndex = (index + cryptids.length) % cryptids.length;
+  const [asset, name, description, source] = cryptids[cryptidIndex];
   const [history, role] = cryptidDetails[asset];
   $('cryptid-detail-image').src = `assets/${asset}.webp`;
   $('cryptid-detail-title').textContent = name;
@@ -239,7 +242,7 @@ function showCryptid([asset, name, description, source]) {
   const link = $('cryptid-detail-source');
   link.hidden = !source;
   if (source) link.href = source;
-  $('cryptid-detail').showModal();
+  if (!$('cryptid-detail').open) $('cryptid-detail').showModal();
 }
 
 const parkNotes = {
@@ -302,8 +305,14 @@ function showGuide(bonus, storyBoard = false) {
       const button = document.createElement('button');
       button.className = 'cryptid-card';
       button.append(image, title);
-      button.onclick = () => showCryptid(entries[index]);
-      card.append(button, info);
+      button.onclick = () => showCryptid(index);
+      const link = document.createElement('a');
+      link.href = source || cryptids[0][3];
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Read the folklore source';
+      if (!source) link.setAttribute('aria-label', 'Read the Bigfoot folklore behind Little Foot');
+      card.append(button, info, link);
       return card;
     }
     card.append(image, title, info);
@@ -375,14 +384,12 @@ function renderConversation() {
   if (speaker) {
     const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
     const variant = pose && pose !== 'watch' && asset === speaker ? `-${pose}` : '';
-    portrait.src = `assets/${asset}${variant}.webp`;
+    portrait.src = speaker === 'nessie' ? 'assets/nessie-dialogue.webp' : `assets/${asset}${variant}.webp`;
   } else if (!finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }
-  $('conversation-back').disabled = scenePosition === 0;
   const last = scenePosition === sceneLines.length - 1;
-  $('conversation-next').textContent = last ? 'Done' : '→';
-  $('conversation-next').setAttribute('aria-label', last ? 'Finish reading' : 'Next slide');
+  $('conversation-skip').textContent = last ? 'Done' : 'Skip dialogue';
 }
 
 function closeConversation() {
@@ -453,6 +460,7 @@ const creditCards = [
   ['IN ASSOCIATION WITH', 'Team INSPIRE'],
   ['', 'Bigfoot: Off the Trail']
 ];
+const creditDuration = 3000;
 let creditIndex = 0;
 let creditTimer;
 let creditFade;
@@ -476,9 +484,14 @@ function renderCredit() {
   $('credits-label').hidden = !label;
   creditFade?.cancel();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    creditFade = $('credit-scene').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+    creditFade = $('credits-title').parentElement.animate([
+      { opacity: 0, offset: 0 },
+      { opacity: 1, offset: 0.14 },
+      { opacity: 1, offset: 0.86 },
+      { opacity: 0, offset: 1 }
+    ], { duration: creditDuration, fill: 'both' });
   }
-  creditTimer = setTimeout(advanceCredit, 2500);
+  creditTimer = setTimeout(advanceCredit, creditDuration);
 }
 function advanceCredit() {
   creditIndex++;
@@ -780,6 +793,8 @@ $('park-notes-tab').onclick = () => showGuide(true);
 $('story-board-tab').onclick = () => showGuide(true, true);
 $('story-view-all').onclick = () => openStoryBoard(0);
 $('cryptid-detail-x').onclick = () => $('cryptid-detail').close();
+$('cryptid-prev').onclick = () => showCryptid(cryptidIndex - 1);
+$('cryptid-next').onclick = () => showCryptid(cryptidIndex + 1);
 $('game-back').onclick = () => selection(mode);
 $('save-x').onclick = () => $('saves').close();
 $('save-home').onclick = () => {
@@ -858,10 +873,6 @@ function cycleOptions(group, step) {
   options[next].focus();
 }
 
-for (const button of document.querySelectorAll('[data-options]')) {
-  button.onclick = () => cycleOptions(button.dataset.options, Number(button.dataset.step));
-}
-
 function moveSlide(step) {
   const next = scenePosition + step;
   if (next < 0 || next >= sceneLines.length) return;
@@ -870,10 +881,14 @@ function moveSlide(step) {
 }
 
 function navigate(step, vertical = false) {
-  if ($('credits').open || $('cryptid-detail').open) return false;
-  if ($('conversation').open) {
+  if ($('credits').open) return false;
+  if ($('cryptid-detail').open) {
     if (vertical) return false;
-    moveSlide(step);
+    showCryptid(cryptidIndex + step);
+  } else if ($('conversation').open) {
+    if (vertical) return false;
+    if (step > 0 && scenePosition === sceneLines.length - 1) closeConversation();
+    else moveSlide(step);
   } else if ($('saves').open) cycleOptions('slots', step);
   else if ($('result').open) cycleOptions('result-options', step);
   else if (!$('field-guide').hidden) cycleOptions('field-guide', step);
@@ -899,34 +914,9 @@ document.addEventListener('keydown', event => {
   else restartLevel();
 });
 
-let dpadFrame;
-let previousPads = new Map();
-function pollDpad() {
-  const pads = [...navigator.getGamepads()].filter(pad => pad?.mapping === 'standard');
-  const nextPads = new Map();
-  for (const pad of pads) {
-    const current = [12, 13, 14, 15].map(index => Boolean(pad.buttons[index]?.pressed));
-    const previous = previousPads.get(pad.index) || [];
-    current.forEach((pressed, index) => {
-      if (pressed && !previous[index]) navigate(index % 2 ? 1 : -1, index < 2);
-    });
-    nextPads.set(pad.index, current);
-  }
-  previousPads = nextPads;
-  dpadFrame = pads.length ? requestAnimationFrame(pollDpad) : undefined;
-}
-if (navigator.getGamepads) window.addEventListener('gamepadconnected', () => {
-  dpadFrame ??= requestAnimationFrame(pollDpad);
-});
-
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
-$('conversation-next').onclick = () => {
-  if (scenePosition === sceneLines.length - 1) closeConversation();
-  else moveSlide(1);
-};
 $('conversation-skip').onclick = closeConversation;
 $('conversation-x').onclick = closeConversation;
-$('conversation-back').onclick = () => moveSlide(-1);
 $('conversation').addEventListener('cancel', event => {
   event.preventDefault();
   closeConversation();
