@@ -223,7 +223,7 @@ body:has(#game:not([hidden])) > main{display:flex;flex:1;width:100%;min-height:0
   #game .play{margin-top:4px}
 }
 @media (orientation:landscape) and (max-height:520px){
-  #game .play{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px 8px}
+  #game .play{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px}
   #game .board-space{grid-column:2;grid-row:1}
   #game .puzzle-controls{align-self:center}
   #game .field-hud{flex-wrap:wrap}
@@ -279,11 +279,11 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 .aid-dialogue {padding:8px;border-radius:8px;background:#263d31}
 .aid-dialogue p {margin:4px 0 0;font-size:.85rem;line-height:1.32}
 @media(min-width:681px) and (min-height:521px){
-  #game .play {grid-template-columns:minmax(0,1fr) minmax(145px,195px);column-gap:10px}
+  #game .play {grid-template-columns:minmax(0,1fr) minmax(145px,195px);column-gap:4px}
   .aid-panel {grid-column:2;grid-row:2;align-self:center;translate:calc(0px - var(--board-right-inset,0px)) 0}
 }
 @media(max-width:680px) and (orientation:portrait){
-  #game .play {grid-template-rows:auto minmax(0,1fr) auto}
+  #game .play {grid-template-rows:auto minmax(0,1fr) auto;row-gap:3px}
   .aid-panel {grid-row:3;grid-template-columns:42px 1fr auto;align-items:center;padding:5px;gap:5px;translate:0 calc(0px - var(--board-bottom-inset,0px))}
   .aid-panel img {height:42px}
   .aid-dialogue {padding:4px}
