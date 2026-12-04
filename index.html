@@ -38,10 +38,15 @@
 <span id="meter">Triggered 0 / 3</span>
 <time id="round-time" aria-label="Elapsed time">00:00</time>
 </div>
-<div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button><button id="aid">Safe ×3</button><button id="talk">Talk</button></div>
+<div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button><button id="talk">Talk</button></div>
 <p id="status" role="status"></p>
 </div>
 <div class="board-space"><div id="board" aria-label="Trail puzzle"></div></div>
+<aside class="aid-panel" aria-labelledby="aid-speaker">
+<img id="aid-portrait" alt="" width="120" height="120">
+<div class="aid-dialogue"><strong id="aid-speaker"></strong><p id="aid-line"></p></div>
+<button id="aid">Safe ×3</button>
+</aside>
 
 </div>
 </section>

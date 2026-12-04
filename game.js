@@ -651,6 +651,25 @@ function updatePath() {
   }
 }
 
+const aidLines = {
+  bigfoot: 'Look for the soft ground. I can show you a safe step.',
+  chupacabra: 'Tap where I point. That patch is safe.',
+  mothman: 'Follow my flash. I can spot a clear tile.',
+  wendigo: 'Follow the frost-free planks. I’ll point one out.',
+  nessie: 'I can see a clear spot through the breakers.',
+  kraken: 'I’ll hold back the current and point out a safe step.',
+  siren: 'Listen for my song. I’ll show you where to step.',
+  alien: 'I’ve scanned the field. I can mark one safe tile.'
+};
+function renderAid() {
+  const ally = level.allies[(revealLimit - revealsLeft) % level.allies.length];
+  const portrait = $('aid-portrait');
+  const path = `assets/${ally === 'bigfoot' ? playerSkin().id : ally}.webp`;
+  if (portrait.getAttribute('src') !== path) portrait.src = path;
+  $('aid-speaker').textContent = speakers[ally];
+  $('aid-line').textContent = revealsLeft ? aidLines[ally] : 'You’ve used all three safe reveals.';
+}
+
 function render() {
   updatePath();
   const started = tiles[start].open;
@@ -692,6 +711,7 @@ function render() {
   const flags = tiles.filter(tile => tile.marked).length;
   $('meter').textContent = `Triggered ${hits} / ${trapLimit}`;
   $('hazards').textContent = `Traps left ${captured ? 0 : Math.max(0, traps - hits - flags)}`;
+  renderAid();
   $('aid').textContent = `Safe ×${revealsLeft}`;
   $('aid').setAttribute('aria-label', `Reveal one safe tile, ${revealsLeft} remaining`);
   $('aid').disabled = !started || revealsLeft === 0 || ended;
@@ -773,7 +793,7 @@ function finish(won, shortcut = false) {
   }
   const finale = won && mode === 'story' && finalChapter;
   const art = $('home-at-last-art');
-  art.hidden = !finale;
+  art.hidden = true;
   if (finale && !art.firstElementChild) {
     const image = document.createElement('img');
     image.src = 'assets/home-at-last.webp';
@@ -789,25 +809,32 @@ function finish(won, shortcut = false) {
   $('result-home').hidden = finale;
   $('result-x').hidden = finale;
   $('result-time').textContent = `Time ${elapsed}`;
-  $('result-title').textContent = won ? finale ? 'Home at Last' : 'You made it through' : 'Captured';
-  $('result-text').textContent = won ? mode === 'story' ? level.end : 'Every safe tile and bear trap has been identified.' : 'Three traps triggered. Review the board to see where the other traps were hidden.';
-  if (finale) $('result-text').textContent = 'Back at the family den, Bigfoot pulls his cub close. They’ll leave the next set of footprints together.';
+  $('result-title').textContent = won ? 'Area Cleared' : 'Captured';
+  $('result-text').textContent = won ? 'Every safe tile and bear trap has been identified.' : 'Three traps triggered. Review the board to see where the other traps were hidden.';
   if (earned.length) $('result-text').textContent += ` Unlocked: ${earned.join(', ')}.`;
   const nextChapter = won && mode === 'story' && !finalChapter;
   $('again').textContent = finale ? 'Continue' : nextChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
   $('again').onclick = () => {
     $('result').close();
     if (finale) {
-      home();
-      $('story-thanks').showModal();
+      showConversation(scenes[stage].departure, () => {
+        art.hidden = false;
+        $('result-title').textContent = 'Home at Last';
+        $('result-text').textContent = level.end;
+        $('again').onclick = () => {
+          $('result').close();
+          home();
+          $('story-thanks').showModal();
+        };
+        $('result').showModal();
+      });
+    } else if (nextChapter) {
+      showConversation(scenes[stage].departure, () => launch(stage + 1));
     } else {
-      launch(nextChapter ? stage + 1 : stage, nextChapter);
+      launch(stage, false);
     }
   };
-  $('aid').disabled = true;
-  const showResult = () => $('result').showModal();
-  if (won && mode === 'story') showConversation(scenes[stage].departure, showResult);
-  else showResult();
+  $('result').showModal();
 }
 
 function setMark(value) {
@@ -836,6 +863,7 @@ function launch(index, arrival = true) {
   if ($('selection').open) $('selection').close();
   $('menu').hidden = true;
   $('game').hidden = false;
+  document.body.style.setProperty('--park-background', `url('assets/park-${index}.webp')`);
   $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/park-${index}.webp')`;
   $('chapter').textContent = mode === 'story' ? `CHAPTER ${index + 1} / ${parks.length}` : 'FREE PLAY';
   $('park').textContent = level.name;
