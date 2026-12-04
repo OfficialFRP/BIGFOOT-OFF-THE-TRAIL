@@ -1,26 +1,26 @@
 'use strict';
 
 const parks = [
-  { name: 'Shenandoah', title: 'The Blurry Photograph', size: 6, danger: 6, allies: ['bigfoot'],
+  { name: 'Shenandoah', title: 'The Blurry Photograph', size: 6, danger: 4, allies: ['bigfoot'],
     story: 'Ranger Mara Vale radios in a blurry trail-camera photo. Two sets of suspicious footprints cross the mud. The smaller ones are fresh. Your family came through here.',
     aid: 'Follow the smaller tracks', end: 'You slip past the trailhead. The small prints lead toward the next park.' },
-  { name: 'Big Bend', title: 'Tracks in the Arroyo', size: 7, danger: 9, allies: ['chupacabra'],
+  { name: 'Big Bend', title: 'Tracks in the Arroyo', size: 7, danger: 7, allies: ['chupacabra'],
     story: 'Vale follows suspicious footprints into the wash. The Chupacabra drags a branch across your tracks and taps a safe piece of ground with one claw.',
     aid: 'Take the Chupacabra’s shortcut', end: 'As the rangers search the wash, your new friend sends you toward a moth-wing mark on a canyon wall.',
     terrain: [1, 2, 12, 19, 26], obstacle: 'cliff' },
-  { name: 'Great Smoky Mountains', title: 'Red Eyes in the Mist', size: 7, danger: 10, allies: ['mothman'],
+  { name: 'Great Smoky Mountains', title: 'Red Eyes in the Mist', size: 7, danger: 8, allies: ['mothman'],
     story: 'Suspicious footprints disappear at the creek. Above the fog, Mothman flashes his red eyes twice, showing you which bank the ranger patrol skipped.',
     aid: 'Follow Mothman’s signal', end: 'On the far bank, small prints appear again. One of your family left a pinecone pointing west.',
     terrain: [1, 8, 15, 29, 36, 43], obstacle: 'creek' },
-  { name: 'Yellowstone', title: 'Footprints in the Steam', size: 8, danger: 13, allies: ['wendigo'],
+  { name: 'Yellowstone', title: 'Footprints in the Steam', size: 8, danger: 11, allies: ['wendigo'],
     story: 'The rangers find suspicious footprints that end at the steaming flats. A Wendigo steps out of the snow and brushes frost from a safe boardwalk plank.',
     aid: 'Follow the Wendigo’s boardwalk', end: 'You cross the steam as Vale calls her team toward the coast.',
     terrain: [3, 4, 12, 20, 44, 52, 60], obstacle: 'hot spring' },
-  { name: 'Olympic', title: 'The Whirlpool Coast', size: 8, danger: 14, allies: ['nessie', 'kraken', 'siren'],
+  { name: 'Olympic', title: 'The Whirlpool Coast', size: 8, danger: 12, allies: ['nessie', 'kraken', 'siren'],
     story: 'Suspicious footprints stop at the tide line. The Loch Ness Monster ferries you through the breakers, the Kraken holds a whirlpool open, and the sirens sing whenever a safe rock rises above the water.',
     aid: 'Follow the sirens through the whirlpool', end: 'The Kraken lowers you onto dry ground. Your family left fresh footprints above the high tide line.',
     terrain: [9, 10, 13, 14, 17, 22, 41, 46, 49, 50, 53, 54], obstacle: 'whirlpool', tide: true },
-  { name: 'Mount Rainier', title: 'The Crop Circle Signal', size: 8, danger: 16, allies: ['alien', 'bigfoot'],
+  { name: 'Mount Rainier', title: 'The Crop Circle Signal', size: 8, danger: 14, allies: ['alien', 'bigfoot'],
     story: 'Suspicious footprints run into a field of crop circles below Rainier. Green aliens descend in UFOs. Their circles mark safe ground, and they shine a beam down the route your family took.',
     aid: 'Read the aliens’ crop circles', end: 'Vale lowers her radio when she sees the little footprints beside yours. She sends her team back down the mountain. You follow those tracks into the trees, and your family is there.' ,
     crop: [10, 13, 18, 21, 42, 45] }
@@ -737,9 +737,9 @@ function checkResult() {
   else if (tiles.every(tile => tile.blocked || tile.open || (tile.danger && tile.marked))) finish(true);
 }
 
-function finish(won) {
+function finish(won, shortcut = false) {
   ended = true;
-  const seconds = (performance.now() - startedAt) / 1000;
+  const seconds = startedAt === null ? 0 : (performance.now() - startedAt) / 1000;
   const elapsed = stopClock();
   woodlandAudio.effect(won ? 'win' : 'captured');
   $('status').textContent = won ? 'Board cleared.' : 'Captured. Hidden traps are now visible.';
@@ -755,13 +755,21 @@ function finish(won) {
       if (save.currentStoryPark === stage) delete save.currentStoryPark;
     }
     for (const item of achievements) {
-      if (!save.achievements.includes(item.id) && item.earns(save, seconds)) {
+      if (!shortcut && !save.achievements.includes(item.id) && item.earns(save, seconds)) {
         save.achievements.push(item.id);
         const skin = skins.find(option => option.achievement === item.id);
         earned.push(skin ? `${item.name} and the ${skin.name} skin` : item.name);
       }
     }
     persist();
+  }
+  if (shortcut && !finalChapter) {
+    launch(stage + 1);
+    return;
+  }
+  if (shortcut && mode === 'free') {
+    selection(mode);
+    return;
   }
   const finale = won && mode === 'story' && finalChapter;
   const art = $('home-at-last-art');
@@ -934,6 +942,19 @@ function restartLevel() {
   launch(stage, false);
 }
 $('retry').onclick = restartLevel;
+function finishLevel() {
+  if (!privilegedSave() || ended || $('game').hidden || $('saves').open || $('credits').open) return;
+  if ($('conversation').open) {
+    afterScene = undefined;
+    closeConversation();
+  }
+  for (const tile of tiles) {
+    if (tile.blocked) continue;
+    tile.marked = Boolean(tile.danger && !tile.open);
+    if (!tile.danger) tile.open = true;
+  }
+  finish(true, true);
+}
 function endGame() {
   ended = true;
   afterScene = undefined;
@@ -1010,9 +1031,11 @@ document.addEventListener('keydown', event => {
     toggleFullScreen();
     return;
   }
-  if ((key !== 'r' && key !== 'e') || event.repeat || $('game').hidden) return;
+  if ((key !== 'r' && key !== 'e' && key !== 'k') || event.repeat || $('game').hidden) return;
+  if (key === 'k' && !privilegedSave()) return;
   event.preventDefault();
   if (key === 'e') endGame();
+  else if (key === 'k') finishLevel();
   else restartLevel();
 });
 
