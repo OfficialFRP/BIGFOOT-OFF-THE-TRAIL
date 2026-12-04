@@ -727,7 +727,9 @@ function act(index, mark = marking) {
     clockInterval = setInterval(updateClock, 250);
     openTile(start);
     woodlandAudio.effect('step');
-    $('status').textContent = 'Reveal every safe tile. Mark the traps.';
+    $('status').textContent = window.matchMedia('(pointer: coarse)').matches
+      ? 'Hold a tile to toggle its marker.'
+      : 'Reveal every safe tile. Mark the traps.';
     render();
     checkResult();
     return;
@@ -843,6 +845,49 @@ function setMark(value) {
   $('flag').setAttribute('aria-pressed', String(value));
 }
 
+function setTileInput(button, index) {
+  let touchOrigin;
+  let holdTimer;
+  let suppressClick = false;
+  let touchInput = false;
+
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    touchOrigin = undefined;
+  }
+
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    cancelHold();
+    suppressClick = false;
+    touchInput = event.pointerType === 'touch';
+    if (!touchInput || button.disabled || !tiles[start].open) return;
+    touchOrigin = [event.clientX, event.clientY];
+    holdTimer = setTimeout(() => {
+      if (!button.isConnected || button.disabled || tiles[index].open) return;
+      suppressClick = true;
+      act(index, true);
+    }, 430);
+  });
+  button.addEventListener('pointermove', event => {
+    if (!event.isPrimary || !touchOrigin) return;
+    if (Math.hypot(event.clientX - touchOrigin[0], event.clientY - touchOrigin[1]) > 10) {
+      cancelHold();
+      suppressClick = true;
+    }
+  });
+  button.addEventListener('pointerup', cancelHold);
+  button.addEventListener('pointercancel', cancelHold);
+  button.onclick = event => {
+    if (suppressClick && event.detail !== 0) return;
+    act(index);
+  };
+  button.oncontextmenu = event => {
+    event.preventDefault();
+    if (!touchInput && event.pointerType !== 'touch' && !event.sourceCapabilities?.firesTouchEvents) act(index, true);
+  };
+}
+
 function launch(index, arrival = true) {
   if (!canEnter(index)) return;
   const save = currentSave();
@@ -876,11 +921,7 @@ function launch(index, arrival = true) {
   $('board').style.gridTemplateColumns = `repeat(${width}, minmax(0, 1fr))`;
   buttons = tiles.map(tile => {
     const button = document.createElement('button');
-    button.onclick = () => act(tile.index);
-    button.oncontextmenu = event => {
-      event.preventDefault();
-      act(tile.index, true);
-    };
+    setTileInput(button, tile.index);
     button.onkeydown = event => {
       const offsets = { ArrowUp: -width, ArrowDown: width, ArrowLeft: -1, ArrowRight: 1 };
       if (event.key.toLowerCase() === 'm') {
