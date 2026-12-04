@@ -62,3 +62,30 @@ dialog::backdrop{background:#07110edb}
 .collection-card span{color:var(--gold);font-size:.85rem}
 .skin-card img{width:100%;height:160px;object-fit:contain;background:#101722;border-radius:8px}
 .tile.start{background-image:linear-gradient(#06110b52,#06110b94),var(--player-image);background-position:center;background-size:cover;text-shadow:0 1px 3px #000,0 0 5px #000}
+#save-switch{max-width:55%;overflow:hidden;text-overflow:ellipsis}
+#slots form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+#slots label,#slots small{grid-column:1/-1}
+#slots input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#10241c;color:var(--paper);font:inherit}
+#slots small{margin:0 0 6px}
+#board{padding:clamp(5px,1.4vw,12px);gap:clamp(3px,.7vw,6px);border:1px solid #657d55;border-radius:20px;background:#304633 url('assets/forest-floor.webp') center/cover;box-shadow:0 12px 28px #050e0780}
+#board[data-park="1"]{background-color:#b39859;background-blend-mode:multiply}
+#board[data-park="3"]{background-color:#9badca;background-blend-mode:luminosity}
+#board[data-park="4"]{background-color:#819cbf;background-blend-mode:multiply}
+.tile{border-radius:26%;border-color:#83a45c;background:radial-gradient(ellipse at 35% 12%,#779a58,#476b39 68%);box-shadow:inset 0 1px 1px #d5e8a67a,inset 0 -3px 0 #1d3b2560,0 2px 2px #13261691;text-shadow:0 1px 4px #15281d}
+.tile:nth-child(even){background:radial-gradient(ellipse at 34% 13%,#648e61,#385e42 72%)}
+.tile.open{background:#213d32e8;border-color:#526f51}
+.tile.connected{background:#3e6148e8;border-color:#8ba068}
+.tile.blocked{background:#233c49e8;border-color:#597486}
+.tile.hit{background:#69402dec url('assets/bear-trap.svg') center/78% no-repeat;border-color:#e6a268}
+.portraits img,.skin-card img{background:#b7d4bd}
+.hero{background-position:center}
+#conversation{width:min(520px,calc(100% - 22px));max-width:none;padding:0 0 14px}
+.conversation-scene{display:flex;align-items:end;justify-content:center;height:clamp(140px,34dvh,240px);background-size:cover;background-position:center;overflow:hidden}
+.conversation-scene img{width:auto;height:94%;max-width:78%;object-fit:contain;border-radius:14px 14px 0 0;animation:arrive .24s ease-out}
+.conversation-copy,#conversation .actions{padding:0 17px}
+.conversation-copy h2{margin:12px 0 4px;color:var(--gold)}
+.conversation-copy p{margin:5px 0 15px;line-height:1.45}
+@keyframes arrive{from{transform:translateY(10px);opacity:.3}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.conversation-scene img{animation:none}}
+.tile.start{background-image:linear-gradient(#06110b28,#06110b66),var(--player-image);background-size:auto,cover;background-position:center}
+.trap-icon{width:1.35em;height:1.35em;vertical-align:-.32em}

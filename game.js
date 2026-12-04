@@ -44,7 +44,7 @@ const achievements = [
 ];
 
 const saveKey = 'bigfoot-save-files-v1';
-const emptySave = () => ({ unlocked: 0, storyParks: [], freeParks: [], achievements: [], skin: 'bigfoot' });
+const emptySave = () => ({ name: '', unlocked: 0, storyParks: [], freeParks: [], achievements: [], skin: 'bigfoot' });
 const files = Array(3).fill(null);
 try {
   const stored = JSON.parse(localStorage.getItem(saveKey));
@@ -75,23 +75,101 @@ function persist() {
 
 function showSaves() {
   $('slots').replaceChildren(...files.map((save, index) => {
+    const form = document.createElement('form');
+    const label = document.createElement('label');
+    const input = document.createElement('input');
     const button = document.createElement('button');
     const detail = document.createElement('small');
+    const fallback = `Save ${index + 1}`;
+    input.id = `save-name-${index + 1}`;
+    input.maxLength = 24;
+    input.value = save?.name ?? '';
+    input.placeholder = fallback;
+    input.autocomplete = 'off';
+    label.htmlFor = input.id;
+    label.textContent = `${fallback} name`;
     detail.textContent = save
       ? `${save.storyParks.length} of ${parks.length} chapters cleared · ${save.achievements.length} achievements`
       : 'Empty file';
-    button.append(`Save ${index + 1}`, detail);
-    button.onclick = () => {
+    button.textContent = save ? 'Load' : 'Start';
+    button.setAttribute('aria-label', `${button.textContent} ${fallback}`);
+    form.append(label, input, button, detail);
+    form.onsubmit = event => {
+      event.preventDefault();
       slot = index;
       files[index] ??= emptySave();
+      files[index].name = input.value.trim();
       persist();
-      $('save-switch').textContent = `Save ${index + 1}`;
+      $('save-switch').textContent = files[index].name || fallback;
       $('saves').close();
       home();
     };
-    return button;
+    return form;
   }));
   $('saves').showModal();
+}
+
+const speakers = {
+  bigfoot: 'Bigfoot', ranger: 'Ranger Mara Vale', chupacabra: 'Chupacabra',
+  mothman: 'Mothman', wendigo: 'Wendigo', nessie: 'Nessie', kraken: 'Kraken',
+  siren: 'Siren', alien: 'Green Alien', cub: 'Little Foot'
+};
+
+const scenes = [
+  {
+    arrival: [['ranger', 'Base, I’ve got a blurry picture and two sets of suspicious footprints. Take the trail slowly.'], ['bigfoot', 'One set is too small to be mine. Hang on, kiddo. I’m coming.']],
+    departure: [['bigfoot', 'The little prints head south. Guess I’m taking the long way home.']]
+  },
+  {
+    arrival: [['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'], ['bigfoot', 'Once. They offered me the boxes.'], ['chupacabra', 'I’ll brush out the tracks. Step where I tap my claw.']],
+    departure: [['chupacabra', 'See that moth-wing mark on the canyon wall? A friend in the Smokies left it. Follow it.']]
+  },
+  {
+    arrival: [['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?'], ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.']],
+    departure: [['mothman', 'Someone left you a pinecone on the far bank. It points west.'], ['bigfoot', 'That’s how my kid leaves me directions.']]
+  },
+  {
+    arrival: [['wendigo', 'The rangers found suspicious footprints by the steam vents. The frost-free planks are the ones you want.'], ['bigfoot', 'I can barely see my toes. Glad you’re here.']],
+    departure: [['ranger', 'The prints are headed toward the coast. Stay together when you reach the water.']]
+  },
+  {
+    arrival: [['bigfoot', 'Suspicious footprints stop right at the tide line. Anyone here know how to swim?'], ['nessie', 'Hop on. I’ll get you through the breakers.'], ['kraken', 'I’ll hold the current back. Keep those feet out of the whirlpool.'], ['siren', 'Each time I sing, look for a rock above the water.']],
+    departure: [['kraken', 'Dry land! You can let go of my tentacle now.'], ['bigfoot', 'There are fresh little footprints above the tide. I’m close.']]
+  },
+  {
+    arrival: [['alien', 'We studied your suspicious footprints from orbit. Yours were easy to spot.'], ['bigfoot', 'Did you see smaller ones?'], ['alien', 'We did. The crop circles mark safe ground. Follow our lights toward the trees.']],
+    departure: [['ranger', 'Base, I found little footprints next to the big ones. Let’s give this family some room.'], ['cub', 'I knew you’d find my tracks!'], ['bigfoot', 'Even in the dark. Come on, let’s go home.']]
+  }
+];
+
+let sceneLines, scenePosition, afterScene;
+
+function playerSkin() {
+  return skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
+}
+
+function showConversation(lines, done) {
+  sceneLines = lines;
+  scenePosition = 0;
+  afterScene = done;
+  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${stage}.webp')`;
+  renderConversation();
+  $('conversation').showModal();
+}
+
+function renderConversation() {
+  const [speaker, line] = sceneLines[scenePosition];
+  $('conversation-title').textContent = speakers[speaker];
+  $('conversation-line').textContent = line;
+  $('conversation-portrait').src = `assets/${speaker === 'bigfoot' ? playerSkin().id : speaker}.webp`;
+  $('conversation-next').textContent = scenePosition === sceneLines.length - 1 ? 'Continue' : 'Next';
+}
+
+function closeConversation() {
+  $('conversation').close();
+  const done = afterScene;
+  afterScene = undefined;
+  done?.();
 }
 
 function home() {
@@ -305,8 +383,8 @@ function render() {
       glyph = '⚑';
       label = 'Marked';
     } else if (tile.open) {
-      glyph = tile.danger ? '!' : tile.count || ({ cache: '◎', start: '◈', exit: '✦' }[role] || '');
-      label = tile.danger ? 'Hazard' : `${role ? role + ', ' : ''}${tile.count} adjacent hazards`;
+      glyph = tile.danger ? '' : tile.count || ({ cache: '◎', start: '◈', exit: '✦' }[role] || '');
+      label = tile.danger ? 'Bear trap' : `${role ? role + ', ' : ''}${tile.count} adjacent bear traps`;
     }
     button.textContent = glyph;
     button.dataset.count = tile.open && !tile.danger ? tile.count : '';
@@ -314,7 +392,7 @@ function render() {
     button.disabled = Boolean(tile.blocked);
   });
   $('meter').textContent = mode === 'story' ? `Sightings ${hits} / 3` : `Sightings ${hits} · Unlimited`;
-  $('hazards').textContent = `${tiles.filter(tile => tile.danger).length} hazards · ${tiles.filter(tile => tile.marked).length} marked`;
+  $('hazards').textContent = `${tiles.filter(tile => tile.danger).length} bear traps · ${tiles.filter(tile => tile.marked).length} marked`;
   $('aid').disabled = aidUsed || ended;
 }
 
@@ -329,7 +407,7 @@ function act(index, mark = marking) {
   } else if (tile.danger) {
     tile.open = true;
     hits++;
-    $('status').textContent = level.tide ? 'A ranger boat spotted you in the spray.' : 'A ranger spotted you.';
+    $('status').textContent = level.tide ? 'A trap snapped. A ranger boat heard it through the spray.' : 'A trap snapped. A ranger heard it.';
   } else {
     openTile(index);
     $('status').textContent = index === exit ? 'Connect the exit to your starting tile.' : 'Keep following the safe ground.';
@@ -367,10 +445,13 @@ function finish(won) {
   $('again').textContent = won && mode === 'story' && !finalChapter ? 'Next chapter' : won ? 'Play again' : 'Try again';
   $('again').onclick = () => {
     $('result').close();
-    launch(won && mode === 'story' && !finalChapter ? stage + 1 : stage);
+    const nextChapter = won && mode === 'story' && !finalChapter;
+    launch(nextChapter ? stage + 1 : stage, nextChapter);
   };
   $('aid').disabled = true;
-  $('result').showModal();
+  const showResult = () => $('result').showModal();
+  if (won && mode === 'story') showConversation(scenes[stage].departure, showResult);
+  else showResult();
 }
 
 function setMark(value) {
@@ -379,7 +460,7 @@ function setMark(value) {
   $('flag').setAttribute('aria-pressed', String(value));
 }
 
-function launch(index) {
+function launch(index, arrival = true) {
   stage = index;
   level = parks[index];
   width = level.size;
@@ -404,7 +485,9 @@ function launch(index) {
   $('speaker').textContent = mode === 'story' ? 'ON THE TRAIL' : 'TRAIL GUIDE';
   $('story').textContent = mode === 'story' ? level.story : 'All parks are open. Take your time and follow the numbered clues to the exit.';
   $('aid').textContent = mode === 'story' ? level.aid : 'Reveal one safe step';
-  const skin = skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
+  const skin = playerSkin();
+  $('talk').hidden = mode !== 'story';
+  $('board').dataset.park = index;
   $('board').style.setProperty('--player-image', `url('assets/${skin.id}.webp')`);
   $('portraits').replaceChildren(...['bigfoot', ...level.allies.filter(name => name !== 'bigfoot')].map(name => {
     const sprite = document.createElement('img');
@@ -437,6 +520,7 @@ function launch(index) {
   $('board').replaceChildren(...buttons);
   render();
   window.scrollTo(0, 0);
+  if (arrival && mode === 'story') showConversation(scenes[stage].arrival);
 }
 
 $('campaign').onclick = () => selection('story');
@@ -459,7 +543,18 @@ $('parks-back').onclick = () => {
   selection(mode);
 };
 $('result').addEventListener('cancel', event => event.preventDefault());
-$('retry').onclick = () => launch(stage);
+$('retry').onclick = () => launch(stage, false);
+$('talk').onclick = () => showConversation(scenes[stage].arrival);
+$('conversation-next').onclick = () => {
+  scenePosition++;
+  if (scenePosition === sceneLines.length) closeConversation();
+  else renderConversation();
+};
+$('conversation-skip').onclick = closeConversation;
+$('conversation').addEventListener('cancel', event => {
+  event.preventDefault();
+  closeConversation();
+});
 $('boots').onclick = () => setMark(false);
 $('flag').onclick = () => setMark(true);
 $('aid').onclick = () => {

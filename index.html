@@ -27,10 +27,10 @@
 <div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry">Restart</button></div>
 <p id="status" role="status"></p>
 <div id="board" aria-label="Trail puzzle"></div>
-<p class="rules"><strong>✦ Exit</strong> · Reveal a safe path to the exit using up, down, left, and right. Numbers count hazards in all eight surrounding tiles. Mark suspected hazards.</p>
+<p class="rules"><strong>✦ Exit</strong> · Reveal a safe path to the exit using up, down, left, and right. Numbers count <img class="trap-icon" src="assets/bear-trap.svg" alt=""> bear traps in all eight surrounding tiles. Mark suspected traps.</p>
 </div>
 <aside>
-<article class="field"><div class="portraits" id="portraits"></div><div><p class="eyebrow" id="speaker"></p><p id="story"></p><button class="aid" id="aid"></button></div></article>
+<article class="field"><div class="portraits" id="portraits"></div><div><p class="eyebrow" id="speaker"></p><p id="story"></p><div class="actions"><button class="aid" id="aid"></button><button id="talk">Talk</button></div></div></article>
 <article class="objective"><strong id="meter"></strong><p id="hazards"></p></article>
 </aside>
 </div>
@@ -45,6 +45,15 @@
 </dialog>
 <dialog id="saves" aria-labelledby="saves-title">
 <h2 id="saves-title">Choose a save file</h2><div id="slots"></div>
+</dialog>
+<dialog id="conversation" aria-labelledby="conversation-title">
+<div class="conversation-scene" id="conversation-scene">
+<img id="conversation-portrait" alt="" width="210" height="220">
+</div>
+<div class="conversation-copy" aria-live="polite">
+<h2 id="conversation-title"></h2><p id="conversation-line"></p>
+</div>
+<div class="actions"><button id="conversation-next" class="primary">Next</button><button id="conversation-skip">Skip dialogue</button></div>
 </dialog>
 <dialog id="result"><h2 id="result-title"></h2><p id="result-text"></p><div class="actions"><button class="primary" id="again"></button><button id="parks-back">Park selection</button></div></dialog>
 </body>
