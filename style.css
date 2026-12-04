@@ -89,3 +89,13 @@ dialog::backdrop{background:#07110edb}
 @media(prefers-reduced-motion:reduce){.conversation-scene img{animation:none}}
 .tile.start{background-image:linear-gradient(#06110b28,#06110b66),var(--player-image);background-size:auto,cover;background-position:center}
 .trap-icon{width:1.35em;height:1.35em;vertical-align:-.32em}
+.panel-nav{display:flex;justify-content:space-between;margin:12px 0}
+.close-window{font-size:1.35rem;line-height:1;min-width:44px;padding:8px}
+dialog>.close-window{position:absolute;z-index:2;top:8px;right:8px;background:#12271fe8}
+#saves h2,#result h2{padding-right:48px}
+#guide-cards a{color:var(--gold)}
+#guide-cards article{min-width:0}
+#conversation .conversation-copy{position:relative;margin:14px 14px 12px;border:3px solid #17271f;border-radius:18px;background:#fff2cb;color:#19271c;box-shadow:3px 4px 0 #161f17;padding:5px 15px}
+#conversation .conversation-copy::before{content:'';position:absolute;top:-12px;left:45%;width:17px;height:17px;transform:rotate(45deg);background:#fff2cb;border-top:3px solid #17271f;border-left:3px solid #17271f}
+#conversation .conversation-copy h2{color:#28472a;font:800 1.16rem Georgia,serif}
+@media(max-width:380px){.toolbar button{padding-inline:7px;font-size:.85rem}#conversation .actions button{padding-inline:9px}}

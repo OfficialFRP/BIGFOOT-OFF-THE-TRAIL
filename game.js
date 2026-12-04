@@ -69,6 +69,9 @@ try {
 
 let slot = -1;
 const currentSave = () => files[slot];
+const kingMode = () => currentSave()?.name?.toUpperCase() === 'KING JAK';
+const hasAchievement = id => kingMode() || currentSave().achievements.includes(id);
+const canEnter = index => mode === 'free' || kingMode() || index <= currentSave().unlocked;
 function persist() {
   try { localStorage.setItem(saveKey, JSON.stringify(files)); } catch {}
 }
@@ -106,6 +109,8 @@ function showSaves() {
     };
     return form;
   }));
+  $('save-x').hidden = slot < 0;
+  $('save-home').hidden = slot < 0;
   $('saves').showModal();
 }
 
@@ -117,30 +122,135 @@ const speakers = {
 
 const scenes = [
   {
-    arrival: [['ranger', 'Base, I’ve got a blurry picture and two sets of suspicious footprints. Take the trail slowly.'], ['bigfoot', 'One set is too small to be mine. Hang on, kiddo. I’m coming.']],
-    departure: [['bigfoot', 'The little prints head south. Guess I’m taking the long way home.']]
+    arrival: [
+      ['ranger', 'Base, this is Vale. Two sets of tracks at the trailhead. One is so small I nearly missed it.', 'alert'],
+      ['bigfoot', 'That’s my kid. We got separated in the storm, and our trail home washed out.', 'worried'],
+      ['ranger', 'Put the cameras away. Show me where those little prints go.', 'soft'],
+      ['bigfoot', 'South. And that’s a bent fern by the path. We only do that when we want someone to follow.', 'hopeful']
+    ],
+    departure: [
+      ['bigfoot', 'A fern, then another, and now muddy prints pointing south. They’re leaving me a trail on purpose.', 'hopeful'],
+      ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'alert']
+    ]
   },
   {
-    arrival: [['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'], ['bigfoot', 'Once. They offered me the boxes.'], ['chupacabra', 'I’ll brush out the tracks. Step where I tap my claw.']],
-    departure: [['chupacabra', 'See that moth-wing mark on the canyon wall? A friend in the Smokies left it. Follow it.']]
+    arrival: [
+      ['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'],
+      ['bigfoot', 'Once. They offered me the boxes. Did another set of feet like mine come through?', 'worried'],
+      ['chupacabra', 'Half your size, twice your speed. They asked me to send you to a friend with wings.'],
+      ['bigfoot', 'Show me which way. I’ll help you erase the tracks as we go.', 'hopeful']
+    ],
+    departure: [
+      ['chupacabra', 'That moth-wing mark on the canyon wall means the Smokies. My friend will be watching the creek.'],
+      ['bigfoot', 'Thanks for keeping a secret bigger than your whole canyon.', 'hopeful']
+    ]
   },
   {
-    arrival: [['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?'], ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.']],
-    departure: [['mothman', 'Someone left you a pinecone on the far bank. It points west.'], ['bigfoot', 'That’s how my kid leaves me directions.']]
+    arrival: [
+      ['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?', 'worried'],
+      ['mothman', 'I flew the creek twice. The little one crossed before the water rose.', 'watch'],
+      ['bigfoot', 'I can’t follow those prints underwater. I need another way.', 'worried'],
+      ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.', 'guide']
+    ],
+    departure: [
+      ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'guide'],
+      ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful']
+    ]
   },
   {
-    arrival: [['wendigo', 'The rangers found suspicious footprints by the steam vents. The frost-free planks are the ones you want.'], ['bigfoot', 'I can barely see my toes. Glad you’re here.']],
-    departure: [['ranger', 'The prints are headed toward the coast. Stay together when you reach the water.']]
+    arrival: [
+      ['wendigo', 'Stop. The snow is hiding a hot spring, and the rangers found prints by the steam vents.', 'watch'],
+      ['bigfoot', 'Did my kid make it across? I can barely see my own toes.', 'worried'],
+      ['wendigo', 'I walked beside them to the last plank. Look for the frost-free boards. I’ll walk beside you too.', 'guide'],
+      ['bigfoot', 'Lead on. If I grab your hand, pretend it was for balance.', 'hopeful']
+    ],
+    departure: [
+      ['wendigo', 'At the coast, call for Nessie. Your child asked her to wait for you.', 'guide'],
+      ['ranger', 'Base, both sets of prints are headed toward the coast. Get those boats out of the shallows.', 'alert']
+    ]
   },
   {
-    arrival: [['bigfoot', 'Suspicious footprints stop right at the tide line. Anyone here know how to swim?'], ['nessie', 'Hop on. I’ll get you through the breakers.'], ['kraken', 'I’ll hold the current back. Keep those feet out of the whirlpool.'], ['siren', 'Each time I sing, look for a rock above the water.']],
-    departure: [['kraken', 'Dry land! You can let go of my tentacle now.'], ['bigfoot', 'There are fresh little footprints above the tide. I’m close.']]
+    arrival: [
+      ['bigfoot', 'Suspicious footprints stop at the tide line. Anyone here know how to swim?', 'worried'],
+      ['nessie', 'Hop on. I ferried the little one through here yesterday.'],
+      ['kraken', 'I’ll hold the current back, but when I say go, I mean go.', 'watch'],
+      ['siren', 'Each time I sing, look for a rock above the water. The waves can hide the next step.'],
+      ['bigfoot', 'A piggyback, a lookout, and a choir. I’m never traveling alone again.', 'hopeful']
+    ],
+    departure: [
+      ['kraken', 'Dry land. You can let go of my tentacle now.', 'guide'],
+      ['bigfoot', 'Look! Little footprints above the tide, and a light over the ridge.', 'hopeful'],
+      ['siren', 'The lights have been waiting for someone. I think it’s you.']
+    ]
   },
   {
-    arrival: [['alien', 'We studied your suspicious footprints from orbit. Yours were easy to spot.'], ['bigfoot', 'Did you see smaller ones?'], ['alien', 'We did. The crop circles mark safe ground. Follow our lights toward the trees.']],
-    departure: [['ranger', 'Base, I found little footprints next to the big ones. Let’s give this family some room.'], ['cub', 'I knew you’d find my tracks!'], ['bigfoot', 'Even in the dark. Come on, let’s go home.']]
+    arrival: [
+      ['alien', 'We studied the suspicious footprints from orbit. Yours were easy to spot.'],
+      ['bigfoot', 'What about the smaller ones? Did you see where they went?', 'worried'],
+      ['cub', 'Dad! I can see you from the trees. The circles are the places it’s safe to step!', 'curious'],
+      ['ranger', 'I see them too. Everyone, hold your position. Let him cross.', 'soft']
+    ],
+    departure: [
+      ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'soft'],
+      ['cub', 'I left prints all the way here. I got pretty good at making the muddy ones.', 'joy'],
+      ['bigfoot', 'You sure did. Next time we’ll leave prints side by side.', 'hopeful'],
+      ['cub', 'Can we go home now? I’m starving.', 'joy']
+    ]
   }
 ];
+
+const cryptids = [
+  ['bigfoot', 'Bigfoot', 'North American folklore describes a large, hairy figure that walks upright. The modern Sasquatch legend is closely associated with the Pacific Northwest and stories of oversized tracks.', 'https://www.si.edu/sidedoor/ep-7-seriously-seeking-sasquatch'],
+  ['chupacabra', 'Chupacabra', 'The modern goat-sucker legend spread from Puerto Rico in 1995 after reports of a strange creature and mysterious livestock deaths.', 'https://www.mcgill.ca/oss/article/critical-thinking-history/mythical-creature-known-chupacabra-walked-out-movie'],
+  ['mothman', 'Mothman', 'Reports of a winged figure around Point Pleasant, West Virginia, began in 1966 and became a local legend.', 'https://wvencyclopedia.org/entries/1369'],
+  ['wendigo', 'Wendigo', 'A figure in the storytelling traditions of several Algonquian-speaking peoples, often associated with hunger and the dangers of greed. The game depicts an original dark forest spirit.', 'https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/wendigo-or-windigo'],
+  ['nessie', 'Loch Ness Monster', 'Reported sightings of a creature in Scotland’s Loch Ness drew wide attention in 1933. Nessie became a fixture of modern monster folklore.', 'https://www.history.com/this-day-in-history/may-2/loch-ness-monster-sighted'],
+  ['kraken', 'Kraken', 'Scandinavian sea stories describe a colossal creature capable of dragging ships under. Later illustrations often give it squid- or octopus-like arms.', 'https://www.horniman.ac.uk/story/sea-monster-stories/'],
+  ['siren', 'Siren', 'In Homer’s Odyssey, the Sirens lure sailors with a captivating song. The game borrows that famous voice for a character who guides travelers to safety.', 'https://academic.oup.com/edited-volume/61673/chapter-abstract/550498562'],
+  ['alien', 'Green Alien', 'Little green visitors belong to modern flying-saucer folklore and science fiction. The U.S. Air Force investigated UFO reports through Project Blue Book.', 'https://www.archives.gov/research/military/air-force/ufos'],
+  ['snowman', 'Abominable Snowman', 'The Yeti is a figure from Himalayan folklore. English-language accounts popularized the name Abominable Snowman.', 'https://www.discoverwildlife.com/animal-facts/mammals/separating-fact-from-fiction-the-truth-about-the-yeti'],
+  ['skunkape', 'Skunk Ape', 'Florida’s Everglades legend describes a hairy, foul-smelling figure often compared with Bigfoot.', 'https://www.merlot.org/merlot/viewMaterial.htm?id=849790'],
+  ['cub', 'Little Foot', 'Bigfoot’s child is an original character created for Off the Trail. The little footprints and trail signs lead Bigfoot home.']
+];
+
+function showGuide(bonus) {
+  $('menu').hidden = true;
+  $('field-guide').hidden = false;
+  $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
+  const entries = bonus ? parks.map((park, index) => [
+    `park-${index}`, park.name, 'Replay the chapter’s comic scenes.', null
+  ]) : cryptids;
+  $('guide-cards').replaceChildren(...entries.map(([asset, name, description, source], index) => {
+    const card = document.createElement('article');
+    const image = document.createElement('img');
+    const title = document.createElement('strong');
+    const info = document.createElement('p');
+    card.className = 'collection-card skin-card';
+    image.src = `assets/${asset}.webp`;
+    image.alt = '';
+    image.loading = 'lazy';
+    title.textContent = name;
+    info.textContent = description;
+    card.append(image, title, info);
+    if (source) {
+      const link = document.createElement('a');
+      link.href = source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Folklore source';
+      card.append(link);
+    }
+    if (bonus) {
+      const button = document.createElement('button');
+      button.disabled = !kingMode() && !currentSave().storyParks.includes(index);
+      button.textContent = button.disabled ? 'Clear this chapter to unlock' : 'Replay scenes';
+      button.onclick = () => showConversation([...scenes[index].arrival, ...scenes[index].departure], undefined, index);
+      card.append(button);
+    }
+    return card;
+  }));
+  window.scrollTo(0, 0);
+}
 
 let sceneLines, scenePosition, afterScene;
 
@@ -148,20 +258,23 @@ function playerSkin() {
   return skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
 }
 
-function showConversation(lines, done) {
+function showConversation(lines, done, parkIndex = stage) {
   sceneLines = lines;
   scenePosition = 0;
   afterScene = done;
-  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${stage}.webp')`;
+  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${parkIndex}.webp')`;
   renderConversation();
   $('conversation').showModal();
 }
 
 function renderConversation() {
-  const [speaker, line] = sceneLines[scenePosition];
+  const [speaker, line, pose] = sceneLines[scenePosition];
   $('conversation-title').textContent = speakers[speaker];
   $('conversation-line').textContent = line;
-  $('conversation-portrait').src = `assets/${speaker === 'bigfoot' ? playerSkin().id : speaker}.webp`;
+  const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
+  const variant = pose && pose !== 'watch' && asset === speaker ? `-${pose}` : '';
+  $('conversation-portrait').src = `assets/${asset}${variant}.webp`;
+  $('conversation-back').disabled = scenePosition === 0;
   $('conversation-next').textContent = scenePosition === sceneLines.length - 1 ? 'Continue' : 'Next';
 }
 
@@ -175,13 +288,14 @@ function closeConversation() {
 function home() {
   $('game').hidden = true;
   $('journal').hidden = true;
+  $('field-guide').hidden = true;
   $('menu').hidden = false;
   $('selection').hidden = true;
   window.scrollTo(0, 0);
 }
 
 function canEquip(skin) {
-  return !skin.achievement || currentSave().achievements.includes(skin.achievement);
+  return !skin.achievement || hasAchievement(skin.achievement);
 }
 
 function showJournal() {
@@ -196,7 +310,7 @@ function showJournal() {
     card.className = 'collection-card';
     title.textContent = item.name;
     detail.textContent = item.requirement;
-    state.textContent = currentSave().achievements.includes(item.id) ? 'Unlocked' : 'Locked';
+    state.textContent = hasAchievement(item.id) ? 'Unlocked' : 'Locked';
     card.append(title, detail, state);
     return card;
   }));
@@ -247,6 +361,8 @@ function renderCredit() {
   $('credits-label').textContent = label;
   $('credits-title').textContent = title;
   $('inspire-link').hidden = creditIndex === 0;
+  $('credit-back').disabled = creditIndex === 0;
+  $('credit-home').hidden = firstCredits;
   $('credit-next').textContent = creditIndex === 0 ? 'Next' : 'Continue';
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     creditTimer = setTimeout(advanceCredit, 5500);
@@ -269,6 +385,7 @@ const limit = () => mode === 'story' ? 3 : Infinity;
 function selection(nextMode) {
   mode = nextMode;
   $('journal').hidden = true;
+  $('field-guide').hidden = true;
   $('menu').hidden = false;
   $('game').hidden = true;
   $('selection').hidden = false;
@@ -277,7 +394,7 @@ function selection(nextMode) {
     const button = document.createElement('button');
     button.className = 'park-card';
     button.style.backgroundImage = `linear-gradient(0deg,#0a170ff0,#0a170f34),url('assets/park-${index}.webp')`;
-    button.disabled = mode === 'story' && index > currentSave().unlocked;
+    button.disabled = !canEnter(index);
     const subtitle = document.createElement('small');
     subtitle.textContent = button.disabled ? 'Locked' : mode === 'story' ? park.title : `${park.size} × ${park.size} · Unlimited sightings`;
     button.append(park.name, subtitle);
@@ -398,7 +515,7 @@ function render() {
 
 function act(index, mark = marking) {
   const tile = tiles[index];
-  if (ended || tile.open || tile.blocked) return;
+  if ($('conversation').open || ended || tile.open || tile.blocked) return;
   if (mark) {
     tile.marked = !tile.marked;
     $('status').textContent = tile.marked ? 'Suspicious spot marked.' : 'Marker removed.';
@@ -429,7 +546,9 @@ function finish(won) {
     const save = currentSave();
     const cleared = mode === 'story' ? save.storyParks : save.freeParks;
     if (!cleared.includes(stage)) cleared.push(stage);
-    if (mode === 'story') save.unlocked = Math.max(save.unlocked, Math.min(stage + 1, parks.length - 1));
+    if (mode === 'story') {
+      while (save.unlocked < parks.length - 1 && save.storyParks.includes(save.unlocked)) save.unlocked++;
+    }
     for (const item of achievements) {
       if (!save.achievements.includes(item.id) && item.earns(save)) {
         save.achievements.push(item.id);
@@ -461,6 +580,7 @@ function setMark(value) {
 }
 
 function launch(index, arrival = true) {
+  if (!canEnter(index)) return;
   stage = index;
   level = parks[index];
   width = level.size;
@@ -526,6 +646,33 @@ function launch(index, arrival = true) {
 $('campaign').onclick = () => selection('story');
 $('free').onclick = () => selection('free');
 $('home').onclick = home;
+for (const id of ['selection-back', 'selection-x', 'journal-back', 'journal-x', 'guide-back', 'guide-x']) {
+  $(id).onclick = home;
+}
+$('cryptids-open').onclick = () => showGuide(false);
+$('bonus-open').onclick = () => showGuide(true);
+$('game-back').onclick = () => selection(mode);
+$('save-x').onclick = () => $('saves').close();
+$('save-home').onclick = () => {
+  $('saves').close();
+  home();
+};
+$('credit-home').onclick = () => {
+  closeCredits();
+  home();
+};
+$('conversation-home').onclick = () => {
+  afterScene = undefined;
+  closeConversation();
+  home();
+};
+$('credit-x').onclick = closeCredits;
+$('credit-back').onclick = () => {
+  if (creditIndex > 0) {
+    creditIndex--;
+    renderCredit();
+  }
+};
 $('save-switch').onclick = showSaves;
 $('collection').onclick = showJournal;
 $('credits-replay').onclick = openCredits;
@@ -542,8 +689,31 @@ $('parks-back').onclick = () => {
   $('result').close();
   selection(mode);
 };
-$('result').addEventListener('cancel', event => event.preventDefault());
-$('retry').onclick = () => launch(stage, false);
+$('result').addEventListener('cancel', event => {
+  event.preventDefault();
+  $('parks-back').onclick();
+});
+$('result-x').onclick = $('parks-back').onclick;
+$('result-home').onclick = () => {
+  $('result').close();
+  home();
+};
+function restartLevel() {
+  if ($('game').hidden || $('saves').open || $('credits').open) return;
+  if ($('conversation').open) {
+    afterScene = undefined;
+    closeConversation();
+  }
+  if ($('result').open) $('result').close();
+  launch(stage, false);
+}
+$('retry').onclick = restartLevel;
+document.addEventListener('keydown', event => {
+  if (event.key.toLowerCase() !== 'r' || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+    event.target.closest('input, textarea, select, [contenteditable]') || $('game').hidden) return;
+  event.preventDefault();
+  restartLevel();
+});
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
 $('conversation-next').onclick = () => {
   scenePosition++;
@@ -551,6 +721,13 @@ $('conversation-next').onclick = () => {
   else renderConversation();
 };
 $('conversation-skip').onclick = closeConversation;
+$('conversation-x').onclick = closeConversation;
+$('conversation-back').onclick = () => {
+  if (scenePosition > 0) {
+    scenePosition--;
+    renderConversation();
+  }
+};
 $('conversation').addEventListener('cancel', event => {
   event.preventDefault();
   closeConversation();
