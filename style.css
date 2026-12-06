@@ -382,10 +382,14 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   gap:6px 10px;padding:0 10px;
 }
-.dialogue-arrows,.dialogue-actions{display:flex;align-items:center;gap:6px}
+.dialogue-actions{display:flex;align-items:center;gap:6px}
+.dialogue-arrows{
+  position:absolute;z-index:4;inset-inline:7px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+}
 .dialogue-arrows button{
   width:44px;height:44px;padding:0;border-radius:50%;border-color:var(--gold);
-  background:#23392e;color:var(--gold);font-size:1.35rem;line-height:1;touch-action:manipulation;
+  background:#23392e;color:var(--gold);font-size:1.35rem;line-height:1;touch-action:manipulation;pointer-events:auto;
 }
 .dialogue-arrows #dialogue-next{background:var(--gold);color:#172119}
 .dialogue-actions button{padding-inline:7px;font-size:.82rem;white-space:nowrap}
