@@ -12,7 +12,7 @@ button:focus-visible{outline:3px solid #ffdb95;outline-offset:2px;z-index:1}
 .brand{border:0;background:none;padding:0;white-space:nowrap;letter-spacing:.08em}
 .primary,button[aria-pressed=true]{color:#172119;background:var(--gold);border-color:var(--gold)}
 .hero,.mission{background-color:#22392c;background-size:cover;background-position:center;border:1px solid var(--line);border-radius:15px;overflow:hidden}
-.hero{background-image:linear-gradient(90deg,#0c1814f5 8%,#0c1814ce 25%,#0c18142b 49%,#0c181433),url('assets/hero.webp');min-height:min(66vh,540px);display:flex;align-items:center;padding:clamp(20px,6vw,76px)}
+.hero{background-image:linear-gradient(90deg,#0c1814f5 8%,#0c1814ce 25%,#0c18142b 49%,#0c181433),url('assets/menu-ranger-mary.webp');min-height:min(66vh,540px);display:flex;align-items:center;padding:clamp(20px,6vw,76px)}
 .hero h1,.mission h1{font:900 clamp(2.3rem,8vw,6rem)/.9 Georgia,serif;margin:12px 0;text-shadow:0 3px 16px #080e0a}
 .hero h1 span{display:block;font:800 clamp(.95rem,3vw,1.9rem)/1.4 system-ui;letter-spacing:.22em;color:var(--gold);margin-top:8px}
 .hero p,.mission p{line-height:1.5}
@@ -80,7 +80,7 @@ dialog::backdrop{background:#07110edb}
 .tile.blocked{background:#233c49e8;border-color:#597486}
 .tile.hit{background:#69402dec url('assets/bear-trap.svg') center/78% no-repeat;border-color:#e6a268}
 .portraits img,.skin-card img{background:#b7d4bd}
-.hero{background-position:center}
+.hero{background-position:center top}
 #conversation{width:min(520px,calc(100% - 22px));max-width:none;padding:0 0 14px}
 .conversation-scene{display:flex;align-items:end;justify-content:center;height:clamp(140px,34dvh,240px);background-size:cover;background-position:center;overflow:hidden}
 .conversation-scene img{width:auto;height:94%;max-width:78%;object-fit:contain;border-radius:14px 14px 0 0;animation:arrive .24s ease-out}
@@ -138,7 +138,7 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 #conversation .scene-progress{margin:4px 0 0;color:#405748;font-size:.79rem}
 #menu-options{max-width:430px}
 @media(max-width:680px){
-  .hero{align-items:end;min-height:440px;background-image:linear-gradient(0deg,#0c1814f5 4%,#0c1814c9 38%,#0c181422 78%),url('assets/hero.webp');background-position:center}
+  .hero{align-items:end;min-height:440px;background-image:linear-gradient(0deg,#0c1814f5 4%,#0c1814c9 38%,#0c181422 78%),url('assets/menu-ranger-mary.webp');background-position:70% top}
 }
 
 #story-finale{width:100%;height:100%;object-fit:contain;border-radius:0;animation:none}
