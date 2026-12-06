@@ -10,10 +10,10 @@
 <script src="game.js" defer></script>
 </head>
 <body>
-<header><nav class="header-nav" aria-label="Game and partner"><button id="home" class="brand">Main Menu</button><a class="inspire-link" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" aria-label="Team INSPIRE clothing website">INSPIRE</a></nav><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><label class="difficulty-label">Difficulty <select id="difficulty" title="Applies to the next board"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button type="button" id="fullscreen" title="Toggle full screen (F)">Full screen</button><button id="save-switch" class="brand"></button></div></header>
+<header><nav class="header-nav" aria-label="Game and partner"><button id="home" class="brand">Main Menu</button><a class="inspire-link" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" aria-label="Team INSPIRE clothing website">INSPIRE</a></nav><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><label class="difficulty-label">Difficulty <select id="difficulty" title="Applies to the next board"><option value="easy">Easy</option><option value="medium" selected>Normal</option><option value="hard">Hard</option></select></label><button type="button" id="fullscreen" title="Toggle full screen (F)">Full screen</button><button id="save-switch" class="brand"></button></div></header>
 <main>
 <section id="menu">
-<div class="hero"><div><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
+<div class="hero"><img class="menu-art" src="assets/menu-ranger-mary.webp" alt="Bigfoot, Ranger Mary, Pip, Chupacabra and Mothman in a forest"><div class="menu-copy"><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids and Characters</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
 
 </section>
 <section id="journal" hidden>
@@ -68,12 +68,12 @@
 <button id="save-x" class="close-window" aria-label="Close save picker">×</button><h2 id="saves-title">Choose a save file</h2><div id="slots"></div><div class="actions"><button id="save-resume">Back to Game</button><button id="save-home">Main Menu</button></div>
 </dialog>
 <dialog id="cryptid-detail" aria-labelledby="cryptid-detail-title">
-<button id="cryptid-detail-x" class="close-window" aria-label="Close cryptid details">×</button>
+<button id="cryptid-detail-x" class="close-window" aria-label="Close character details">×</button>
 <img id="cryptid-detail-image" alt="" width="240" height="240">
 <div class="cryptid-nav">
-<button id="cryptid-prev" class="nav-arrow" aria-label="Previous cryptid">←</button>
+<button id="cryptid-prev" class="nav-arrow" aria-label="Previous character">←</button>
 <h2 id="cryptid-detail-title" aria-live="polite"></h2>
-<button id="cryptid-next" class="nav-arrow" aria-label="Next cryptid">→</button>
+<button id="cryptid-next" class="nav-arrow" aria-label="Next character">→</button>
 </div>
 <p id="cryptid-detail-summary"></p><p id="cryptid-detail-history"></p>
 <h3>In the game</h3><p id="cryptid-detail-role"></p>
@@ -85,12 +85,15 @@
 <div class="conversation-copy" aria-live="polite">
 <p id="conversation-progress" class="scene-progress"></p><h2 id="conversation-title"></h2><p id="conversation-line"></p>
 </div>
+<div class="conversation-art" id="conversation-art">
+<img id="conversation-illustration" alt="" hidden>
 <div class="comic-cast" id="comic-cast">
 <img id="conversation-portrait" alt="" width="210" height="220">
 <img id="conversation-listener" alt="" width="210" height="220">
 </div>
 <img id="story-finale" alt="Bigfoot embraces his family outside their forest den." width="1280" height="720" hidden>
 <button id="conversation-touch" type="button" aria-label="Next slide" aria-describedby="conversation-touch-hint"></button>
+</div>
 <div class="dialogue-arrows" role="group" aria-label="Dialogue slides">
 <button type="button" id="dialogue-previous" aria-label="Previous slide" title="Previous slide">←</button>
 <button type="button" id="dialogue-next" aria-label="Next slide" title="Next slide">→</button>

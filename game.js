@@ -275,7 +275,10 @@ const cryptids = [
   ['alien', 'Green Alien', 'Little green visitors belong to modern flying-saucer folklore and science fiction. The U.S. Air Force investigated UFO reports through Project Blue Book.', 'https://www.archives.gov/research/military/air-force/ufos'],
   ['snowman', 'Abominable Snowman', 'The Yeti is a figure from Himalayan folklore. English-language accounts popularized the name Abominable Snowman.', 'https://www.discoverwildlife.com/animal-facts/mammals/separating-fact-from-fiction-the-truth-about-the-yeti'],
   ['skunkape', 'Skunk Ape', 'Florida’s Everglades legend describes a hairy, foul-smelling figure often compared with Bigfoot.', 'https://www.merlot.org/merlot/viewMaterial.htm?id=849790'],
-  ['cub', 'Little Foot', 'Bigfoot’s child is an original character created for Off the Trail. The little footprints and trail signs lead Bigfoot home.']
+  ['cub', 'Little Foot', 'Bigfoot’s child leaves tiny footprints and trail signs to lead Bigfoot home.'],
+  ['ranger', 'Ranger Mary', 'A park ranger with blue-tipped hair, bunny ears on her hat, and a soft spot for all creatures.'],
+  ['pip', 'Pip', 'Mary’s tiny flying squirrel companion likes acorns and rides on her shoulder.'],
+  ['mrs-bigfoot', 'Mrs. Bigfoot', 'Little Foot’s mom helps keep the family together after the storm.']
 ];
 
 const cryptidDetails = {
@@ -289,6 +292,9 @@ const cryptidDetails = {
   alien: ['Project Blue Book collected more than 12,000 reports from 1947 to 1969. The green visitor in the game comes from science-fiction imagery.', 'The alien reads Bigfoot’s tracks from above and helps mark safe ground with crop circles near Mount Rainier.'],
   snowman: ['The Yeti has long been part of stories told in the Himalayas. DNA studies of several purported Yeti specimens have identified known animals, including regional bears.', 'Clear Yellowstone in Story Mode to earn the snowy Bigfoot skin.'],
   skunkape: ['Reports place the figure in Florida’s swamps, where the dense vegetation and strong smells are part of the story.', 'Clear Olympic in Story Mode to earn the swamp-styled Bigfoot skin.'],
+  ranger: ['Bigfoot pulls Mary to safety when a footbridge gives way in Shenandoah.', 'Mary closes the trail and helps Bigfoot follow Little Foot’s tracks.'],
+  pip: ['Pip stays close to Mary as they travel through the parks.', 'At Shenandoah, Pip spots a bent fern that points the way toward Little Foot.'],
+  'mrs-bigfoot': ['The storm splits the family when their trail washes out.', 'Mrs. Bigfoot reunites with Bigfoot and Little Foot at their forest den.'],
   cub: ['Little Foot marks the way with bent ferns, a pinecone, and small footprints. Those trail signs connect the chapters.', 'Bigfoot’s search for Little Foot leads to the final reunion at the family den.']
 };
 
@@ -344,14 +350,14 @@ const parkNotes = {
 function showGuide(bonus, storyBoard = false) {
   $('menu').hidden = true;
   $('field-guide').hidden = false;
-  $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids';
+  $('guide-title').textContent = bonus ? 'Bonus Material' : 'Cryptids and Characters';
   $('field-guide').dataset.view = bonus ? 'bonus' : 'cryptids';
   $('bonus-tabs').hidden = !bonus;
   $('story-view-all').hidden = !storyBoard;
   $('park-notes-tab').setAttribute('aria-pressed', String(!storyBoard));
   $('story-board-tab').setAttribute('aria-pressed', String(storyBoard));
   const entries = bonus ? parks.map((park, index) => [
-    `park-${index}`, park.name, storyBoard ? park.title : parkNotes[park.name].description,
+    storyBoard ? illustratedPartners[index] : `park-${index}`, park.name, storyBoard ? park.title : parkNotes[park.name].description,
     storyBoard ? null : parkNotes[park.name].source
   ]) : cryptids;
   $('guide-cards').replaceChildren(...entries.map(([asset, name, description, source], index) => {
@@ -370,13 +376,15 @@ function showGuide(bonus, storyBoard = false) {
       button.className = 'cryptid-card';
       button.append(image, title);
       button.onclick = () => showCryptid(index);
-      const link = document.createElement('a');
-      link.href = source || cryptids[0][3];
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Read the folklore source';
-      if (!source) link.setAttribute('aria-label', 'Read the Bigfoot folklore behind Little Foot');
-      card.append(button, info, link);
+      card.append(button, info);
+      if (source) {
+        const link = document.createElement('a');
+        link.href = source;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Read the folklore source';
+        card.append(link);
+      }
       return card;
     }
     card.append(image, title, info);
@@ -473,8 +481,15 @@ function renderConversation() {
   const illustratedPair = pose !== 'gesture' && playerSkin().id === 'bigfoot' &&
     ((speaker === 'bigfoot' && partner === lead) || (speaker === lead && partner === 'bigfoot'));
   const illustrated = speaker === 'narrator' || illustratedPair;
-  scene.classList.toggle('illustrated-scene', illustrated);
-  scene.style.backgroundImage = `url('assets/${illustrated ? 'story' : 'park'}-${parkIndex}.webp')`;
+  const illustration = $('conversation-illustration');
+  illustration.hidden = !illustrated;
+  if (illustrated) {
+    const series = speaker === 'narrator' && parkIndex >= 3 ? 'story-wide' : 'story';
+    illustration.src = `assets/${series}-${parkIndex}.webp`;
+    illustration.alt = `Bigfoot with ${speakers[lead]} at ${parks[parkIndex].name}.`;
+  }
+  $('conversation-art').style.backgroundImage = spoken && !illustrated
+    ? `url('assets/park-${parkIndex}.webp')` : '';
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
     : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;

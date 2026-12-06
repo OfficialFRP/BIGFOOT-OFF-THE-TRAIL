@@ -398,18 +398,57 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   #conversation .conversation-keys{margin-bottom:5px}
 }
 
-#conversation .illustrated-scene{
-  min-height:clamp(240px,58dvh,465px);
-  background-position:center bottom;
+
+.hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);
+  align-items:center;gap:clamp(12px,2vw,28px);min-height:0;padding:clamp(12px,2.5vw,34px);
+  background:#192f24;
 }
-@media(max-width:540px){
-  #conversation .illustrated-scene{
-    min-height:clamp(230px,45dvh,310px);
-    background-repeat:no-repeat;
-    background-color:#283d32;
-    background-size:100% auto;
-  }
+.menu-art{grid-column:2;grid-row:1;display:block;width:100%;height:auto;border-radius:10px}
+.menu-copy{grid-column:1;grid-row:1;min-width:0}
+.hero h1{font-size:clamp(2rem,5vw,4.5rem)}
+#credit-overlook{object-fit:contain}
+#conversation .conversation-scene{
+  grid-template-rows:auto auto;justify-content:stretch;align-items:start;
+  min-height:0;overflow:visible;background:#24392d;
+}
+#conversation .conversation-copy{
+  width:min(calc(100% - 60px),565px);margin:10px 12px 13px;
+  padding:10px 17px;border-radius:28px 31px 27px 30px;
+}
+#conversation [data-speaker-side="right"] .conversation-copy{margin-right:48px}
+#conversation [data-speaker-side="caption"] .conversation-copy{justify-self:center}
+#conversation .conversation-copy p{line-height:1.4}
+.conversation-art{
+  position:relative;display:grid;place-items:center;min-width:0;
+  height:clamp(152px,47dvh,386px);background-position:center;background-size:cover;
+}
+#conversation .conversation-art > img{
+  width:100%;height:100%;max-width:100%;max-height:clamp(152px,47dvh,386px);
+  object-fit:contain;object-position:center;border-radius:0;animation:none;
+}
+#conversation .comic-cast{width:100%;height:100%;padding-inline:11%}
+#conversation .comic-cast img{height:100%;max-height:clamp(132px,41dvh,315px)}
+.aid-dialogue{
+  position:relative;background:#fff8df;color:#263122;border:2px solid #263122;
+  border-radius:18px;box-shadow:2px 2px 0 #0a1611;
+}
+.aid-dialogue::before{
+  content:'';position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;
+  background:#fff8df;border-top:2px solid #263122;border-left:2px solid #263122;
+  transform:rotate(45deg);
+}
+@media(max-width:680px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:10px}
+  .menu-art{grid-column:1;grid-row:1}
+  .menu-copy{grid-column:1;grid-row:2}
+  .conversation-art{height:min(47dvh,calc((100vw - 22px) * .667))}
+}
+@media(max-width:680px), (orientation:landscape) and (max-height:520px){
+  .aid-dialogue::before{top:calc(50% - 4px);left:-5px;transform:rotate(-45deg)}
 }
 @media(orientation:landscape) and (max-height:520px){
-  #conversation .illustrated-scene{min-height:58dvh}
+  .conversation-art{height:clamp(100px,38dvh,190px)}
+  #conversation .conversation-art > img{max-height:clamp(100px,38dvh,190px)}
+  #conversation .comic-cast img{max-height:clamp(100px,38dvh,190px)}
 }
