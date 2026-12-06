@@ -2,10 +2,10 @@
 
 const parks = [
   { name: 'Shenandoah', title: 'The Blurry Photograph', size: 6, danger: 4, allies: ['bigfoot'],
-    story: 'Ranger Mara Vale radios in a blurry trail-camera photo. Two sets of suspicious footprints cross the mud. The smaller ones are fresh. Your family came through here.',
+    story: 'Ranger Mary radios in a blurry trail-camera photo. Two sets of suspicious footprints cross the mud. The smaller ones are fresh. Your family came through here.',
     aid: 'Follow the smaller tracks', end: 'You slip past the trailhead. The small prints lead toward the next park.' },
   { name: 'Big Bend', title: 'Tracks in the Arroyo', size: 7, danger: 7, allies: ['chupacabra'],
-    story: 'Vale follows suspicious footprints into the wash. The Chupacabra drags a branch across your tracks and taps a safe piece of ground with one claw.',
+    story: 'Mary follows suspicious footprints into the wash. The Chupacabra drags a branch across your tracks and taps a safe piece of ground with one claw.',
     aid: 'Take the Chupacabra’s shortcut', end: 'As the rangers search the wash, your new friend sends you toward a moth-wing mark on a canyon wall.',
     terrain: [1, 2, 12, 19, 26], obstacle: 'cliff' },
   { name: 'Great Smoky Mountains', title: 'Red Eyes in the Mist', size: 7, danger: 8, allies: ['mothman'],
@@ -14,7 +14,7 @@ const parks = [
     terrain: [1, 8, 15, 29, 36, 43], obstacle: 'creek' },
   { name: 'Yellowstone', title: 'Footprints in the Steam', size: 8, danger: 11, allies: ['wendigo'],
     story: 'The rangers find suspicious footprints that end at the steaming flats. A Wendigo steps out of the snow and brushes frost from a safe boardwalk plank.',
-    aid: 'Follow the Wendigo’s boardwalk', end: 'You cross the steam as Vale calls her team toward the coast.',
+    aid: 'Follow the Wendigo’s boardwalk', end: 'You cross the steam as Mary calls her team toward the coast.',
     terrain: [3, 4, 12, 20, 44, 52, 60], obstacle: 'hot spring' },
   { name: 'Olympic', title: 'The Whirlpool Coast', size: 8, danger: 12, allies: ['nessie', 'kraken', 'siren'],
     story: 'Suspicious footprints stop at the tide line. The Loch Ness Monster ferries you through the breakers, the Kraken holds a whirlpool open, and the sirens sing whenever a safe rock rises above the water.',
@@ -22,12 +22,21 @@ const parks = [
     terrain: [9, 10, 13, 14, 17, 22, 41, 46, 49, 50, 53, 54], obstacle: 'whirlpool', tide: true },
   { name: 'Mount Rainier', title: 'The Crop Circle Signal', size: 8, danger: 14, allies: ['alien', 'bigfoot'],
     story: 'Suspicious footprints run into a field of crop circles below Rainier. Green aliens descend in UFOs. Their circles mark safe ground, and they shine a beam down the route your family took.',
-    aid: 'Read the aliens’ crop circles', end: 'Vale lowers her radio when she sees the little footprints beside yours. She sends her team back down the mountain. You follow those tracks into the trees, and your family is there.' ,
+    aid: 'Read the aliens’ crop circles', end: 'Mary lowers her radio when she sees the little footprints beside yours. She sends her team back down the mountain. You follow those tracks into the trees, and your family is there.' ,
     crop: [10, 13, 18, 21, 42, 45] }
 ];
 
 const $ = id => document.getElementById(id);
 let mode = 'story';
+const difficultyModes = { easy: -2, medium: 0, hard: 4 };
+const difficultyControl = $('difficulty');
+try {
+  const savedDifficulty = localStorage.getItem('bigfoot-difficulty');
+  if (Object.hasOwn(difficultyModes, savedDifficulty)) difficultyControl.value = savedDifficulty;
+} catch {}
+difficultyControl.addEventListener('change', () => {
+  try { localStorage.setItem('bigfoot-difficulty', difficultyControl.value); } catch {}
+});
 const skins = [
   { id: 'bigfoot', name: 'Bigfoot', requirement: 'Available from the start' },
   { id: 'snowman', name: 'Abominable Snowman', achievement: 'snow', requirement: 'Clear Yellowstone in Story Mode' },
@@ -131,22 +140,34 @@ function showSaves() {
 }
 
 const speakers = {
-  bigfoot: 'Bigfoot', ranger: 'Ranger Mara Vale', chupacabra: 'Chupacabra',
+  bigfoot: 'Bigfoot', ranger: 'Ranger Mary', chupacabra: 'Chupacabra',
   mothman: 'Mothman', wendigo: 'Wendigo', nessie: 'Nessie', kraken: 'Kraken',
   siren: 'Siren', alien: 'Green Alien', cub: 'Little Foot'
 };
 
+const prologue = [
+  ['narrator', 'The storm at Shenandoah', null, -1],
+  ['bigfoot', 'The creek tore through our trail. Little Foot and the rest of my tribe were on the other side.', 'worried', -1],
+  ['narrator', 'At the flooded footbridge', null, -1],
+  ['ranger', 'You pulled me out when the bridge gave way. I’m Mary. Are those little footprints from someone you’re looking for?', null, -1],
+  ['bigfoot', 'My cub. If people follow those tracks, they’ll find our whole tribe.', 'worried', -1],
+  ['ranger', 'Then I’ll keep the trail closed and get you there first. Families belong together, whoever they are.', null, -1],
+  ['narrator', 'At first light, they set off to follow the smallest tracks.', null, -1]
+];
+
 const scenes = [
   {
     arrival: [
-      ['ranger', 'Base, this is Vale. Two sets of tracks at the trailhead. One is so small I nearly missed it.', 'alert'],
+      ['ranger', 'Base, this is Ranger Mary. Two sets of tracks at the trailhead. One is so small I nearly missed it.', 'alert'],
       ['bigfoot', 'That’s my kid. We got separated in the storm, and our trail home washed out.', 'worried'],
       ['ranger', 'Put the cameras away. Show me where those little prints go.', 'soft'],
+      ['bigfoot', 'We taught Little Foot to bend a fern when the trail splits. They remembered.', 'hopeful'],
       ['bigfoot', 'South. And that’s a bent fern by the path. We only do that when we want someone to follow.', 'hopeful']
     ],
     departure: [
       ['bigfoot', 'A fern, then another, and now muddy prints pointing south. They’re leaving me a trail on purpose.', 'hopeful'],
-      ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'alert']
+      ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'alert'],
+      ['bigfoot', 'If my family reaches the old meeting grove, they’ll wait there as long as they can.', 'worried']
     ]
   },
   {
@@ -154,23 +175,27 @@ const scenes = [
       ['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'],
       ['bigfoot', 'Once. They offered me the boxes. Did another set of feet like mine come through?', 'worried'],
       ['chupacabra', 'Half your size, twice your speed. They asked me to send you to a friend with wings.'],
+      ['chupacabra', 'I saw more footprints on the ridge. Your cub wasn’t alone by then.'],
       ['bigfoot', 'Show me which way. I’ll help you erase the tracks as we go.', 'hopeful']
     ],
     departure: [
       ['chupacabra', 'That moth-wing mark on the canyon wall means the Smokies. My friend will be watching the creek.'],
-      ['bigfoot', 'Thanks for keeping a secret bigger than your whole canyon.', 'hopeful']
+      ['bigfoot', 'Thanks for keeping a secret bigger than your whole canyon.', 'hopeful'],
+      ['chupacabra', 'Go on. I’ll sweep the last prints away before the next hikers come through.']
     ]
   },
   {
     arrival: [
       ['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?', 'worried'],
       ['mothman', 'I flew the creek twice. The little one crossed before the water rose.', 'watch'],
+      ['mothman', 'From above I could see the whole group. They kept the little one in the middle.', 'guide'],
       ['bigfoot', 'I can’t follow those prints underwater. I need another way.', 'worried'],
       ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.', 'guide']
     ],
     departure: [
       ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'guide'],
-      ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful']
+      ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful'],
+      ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'soft']
     ]
   },
   {
@@ -178,17 +203,20 @@ const scenes = [
       ['wendigo', 'Stop. The snow is hiding a hot spring, and the rangers found prints by the steam vents.', 'watch'],
       ['bigfoot', 'Did my kid make it across? I can barely see my own toes.', 'worried'],
       ['wendigo', 'I walked beside them to the last plank. Look for the frost-free boards. I’ll walk beside you too.', 'guide'],
+      ['wendigo', 'They waited for each other in the steam. I heard voices counting every footstep.', 'guide'],
       ['bigfoot', 'Lead on. If I grab your hand, pretend it was for balance.', 'hopeful']
     ],
     departure: [
       ['wendigo', 'At the coast, call for Nessie. Your child asked her to wait for you.', 'guide'],
-      ['ranger', 'Base, both sets of prints are headed toward the coast. Get those boats out of the shallows.', 'alert']
+      ['ranger', 'Base, both sets of prints are headed toward the coast. Get those boats out of the shallows.', 'alert'],
+      ['bigfoot', 'Thanks, Mary. Little Foot hates the sound of boat motors.', 'hopeful']
     ]
   },
   {
     arrival: [
       ['bigfoot', 'Suspicious footprints stop at the tide line. Anyone here know how to swim?', 'worried'],
       ['nessie', 'Hop on. I ferried the little one through here yesterday.'],
+      ['nessie', 'Your family waited on the far shore until I brought everyone across. We’ll get you there too.'],
       ['kraken', 'I’ll hold the current back, but when I say go, I mean go.', 'watch'],
       ['siren', 'Each time I sing, look for a rock above the water. The waves can hide the next step.'],
       ['bigfoot', 'A piggyback, a lookout, and a choir. I’m never traveling alone again.', 'hopeful']
@@ -196,7 +224,8 @@ const scenes = [
     departure: [
       ['kraken', 'Dry land. You can let go of my tentacle now.', 'guide'],
       ['bigfoot', 'Look! Little footprints above the tide, and a light over the ridge.', 'hopeful'],
-      ['siren', 'The lights have been waiting for someone. I think it’s you.']
+      ['siren', 'The lights have been waiting for someone. I think it’s you.'],
+      ['bigfoot', 'That ridge leads to our meeting grove. I know the way from here.', 'hopeful']
     ]
   },
   {
@@ -204,13 +233,15 @@ const scenes = [
       ['alien', 'We studied the suspicious footprints from orbit. Yours were easy to spot.'],
       ['bigfoot', 'What about the smaller ones? Did you see where they went?', 'worried'],
       ['cub', 'Dad! I can see you from the trees. The circles are the places it’s safe to step!', 'curious'],
+      ['cub', 'Everyone’s here! We’ve been taking turns watching for you from the high branches.', 'joy'],
       ['ranger', 'I see them too. Everyone, hold your position. Let him cross.', 'soft']
     ],
     departure: [
       ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'soft'],
       ['cub', 'I left prints all the way here. I got pretty good at making the muddy ones.', 'joy'],
       ['bigfoot', 'You sure did. Next time we’ll leave prints side by side.', 'hopeful'],
-      ['cub', 'Can we go home now? I’m starving.', 'joy']
+      ['cub', 'Can we go home now? I’m starving.', 'joy'],
+      ['ranger', 'Go on. I’ll keep this trail off the map. See you at the bridge when the water goes down.', 'soft']
     ]
   }
 ];
@@ -366,7 +397,9 @@ function openStoryBoard(index) {
   if (storyUnlocked(parks.length - 1)) {
     lines.push([null, 'Together again, Bigfoot and his family return to their den.', null, parks.length - 1]);
   }
-  showConversation(lines, undefined, index, lines.findIndex(line => line[3] === index));
+  const allSlides = [...prologue, ...lines];
+  const firstSlide = index === 0 ? 0 : allSlides.findIndex(line => line[3] === index);
+  showConversation(allSlides, undefined, index, firstSlide);
 }
 
 let sceneLines, scenePosition, scenePark, afterScene;
@@ -386,21 +419,21 @@ function showConversation(lines, done, parkIndex = stage, position = 0) {
 
 function renderConversation() {
   const [speaker, line, pose, chapter] = sceneLines[scenePosition];
-  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${chapter ?? scenePark}.webp')`;
+  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${chapter === -1 ? 0 : chapter ?? scenePark}.webp')`;
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
-    : `${parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
-  $('conversation-title').textContent = speaker ? speakers[speaker] : 'Home at Last';
+    : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
+  $('conversation-title').textContent = speaker === 'narrator' ? 'Before the trail' : speaker ? speakers[speaker] : 'Home at Last';
   $('conversation-line').textContent = line;
   const portrait = $('conversation-portrait');
   const finale = $('story-finale');
-  portrait.hidden = !speaker;
+  portrait.hidden = !speaker || speaker === 'narrator';
   finale.hidden = Boolean(speaker);
-  if (speaker) {
+  if (speaker && speaker !== 'narrator') {
     const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
-    const variant = pose && pose !== 'watch' && asset === speaker ? `-${pose}` : '';
+    const variant = pose && pose !== 'watch' && speaker !== 'ranger' && asset === speaker ? `-${pose}` : '';
     portrait.src = speaker === 'nessie' ? 'assets/nessie-dialogue.webp' : `assets/${asset}${variant}.webp`;
-  } else if (!finale.getAttribute('src')) {
+  } else if (!speaker && !finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }
   const last = scenePosition === sceneLines.length - 1;
@@ -565,7 +598,19 @@ function selection(nextMode) {
       ? mode === 'free' ? 'Reach this park in Story Mode' : 'Locked'
       : mode === 'story' ? park.title : `${park.size} × ${park.size} · 3-trap limit`;
     button.append(park.name, subtitle);
-    button.onclick = () => launch(index);
+    button.onclick = () => {
+      const save = currentSave();
+      if (mode === 'free' || save.prologueSeen) {
+        launch(index);
+        return;
+      }
+      $('selection').close();
+      showConversation(prologue, () => {
+        save.prologueSeen = true;
+        persist();
+        launch(index);
+      }, 0);
+    };
     return button;
   }));
   $('selection').showModal();
@@ -625,7 +670,8 @@ function generate() {
   route.reverse();
   const safe = new Set([...route, ...neighbors(start, true), ...tiles.filter(tile => tile.cache).map(tile => tile.index)]);
   const candidates = shuffle(tiles.filter(tile => !tile.blocked && !safe.has(tile.index)));
-  for (const tile of candidates.slice(0, level.danger)) tile.danger = true;
+  const trapCount = Math.max(1, level.danger + difficultyModes[difficultyControl.value]);
+  for (const tile of candidates.slice(0, trapCount)) tile.danger = true;
   for (const tile of tiles) tile.count = neighbors(tile.index, true).filter(i => tiles[i].danger).length;
 }
 

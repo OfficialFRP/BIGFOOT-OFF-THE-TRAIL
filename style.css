@@ -322,3 +322,11 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   #game #status{min-height:1.4em}
   #game .mission{padding-block:4px}
 }
+
+.difficulty-label{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700}
+.difficulty-label select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#23392e;color:var(--paper);font:inherit;padding:4px}
+@media(max-width:540px){
+  header{height:auto;min-height:48px;flex-wrap:wrap;row-gap:0}
+  .header-actions{flex-wrap:wrap;justify-content:flex-start}
+  .difficulty-label{font-size:.71rem}
+}
