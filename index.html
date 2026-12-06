@@ -94,7 +94,13 @@
 </div>
 <p class="conversation-keys">Use ← and → to change slides.</p>
 <p class="conversation-keys" id="conversation-touch-hint">Tap the artwork to continue. Swipe right to go back.</p>
-<div class="actions"><button id="conversation-skip">Skip dialogue</button><button id="conversation-home">Main Menu</button></div>
+<div class="dialogue-controls">
+<div class="dialogue-arrows" role="group" aria-label="Dialogue slides">
+<button type="button" id="dialogue-previous" aria-label="Previous slide" title="Previous slide">←</button>
+<button type="button" id="dialogue-next" aria-label="Next slide" title="Next slide">→</button>
+</div>
+<div class="dialogue-actions"><button id="conversation-skip">Skip dialogue</button><button id="conversation-home">Main Menu</button></div>
+</div>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
 <button id="result-x" class="close-window" aria-label="Close results">×</button>

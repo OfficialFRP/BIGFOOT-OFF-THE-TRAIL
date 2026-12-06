@@ -473,6 +473,10 @@ function renderConversation() {
   }
   const last = scenePosition === sceneLines.length - 1;
   $('conversation-skip').textContent = last ? 'Done' : 'Skip dialogue';
+  $('dialogue-previous').disabled = scenePosition === 0;
+  const nextLabel = last ? 'Finish dialogue' : 'Next slide';
+  $('dialogue-next').setAttribute('aria-label', nextLabel);
+  $('dialogue-next').title = nextLabel;
   $('conversation-touch').setAttribute('aria-label', last ? 'Finish dialogue' : 'Next slide');
 }
 
@@ -1217,6 +1221,8 @@ conversationTouch.onclick = event => {
 };
 
 $('talk').onclick = () => showConversation(scenes[stage].arrival);
+$('dialogue-previous').onclick = () => moveSlide(-1);
+$('dialogue-next').onclick = nextSlide;
 $('conversation-skip').onclick = closeConversation;
 $('conversation-x').onclick = closeConversation;
 $('conversation').addEventListener('cancel', event => {

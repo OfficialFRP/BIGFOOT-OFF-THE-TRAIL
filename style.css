@@ -377,3 +377,19 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 }
 #conversation [data-speaker-side="left"] #conversation-listener,
 #conversation [data-speaker-side="right"] #conversation-portrait{scale:-1 1}
+
+#conversation .dialogue-controls{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:6px 10px;padding:0 10px;
+}
+.dialogue-arrows,.dialogue-actions{display:flex;align-items:center;gap:6px}
+.dialogue-arrows button{
+  width:44px;height:44px;padding:0;border-radius:50%;border-color:var(--gold);
+  background:#23392e;color:var(--gold);font-size:1.35rem;line-height:1;touch-action:manipulation;
+}
+.dialogue-arrows #dialogue-next{background:var(--gold);color:#172119}
+.dialogue-actions button{padding-inline:7px;font-size:.82rem;white-space:nowrap}
+@media(max-height:420px){
+  #conversation .dialogue-controls{padding-bottom:0}
+  #conversation .conversation-keys{margin-bottom:5px}
+}
