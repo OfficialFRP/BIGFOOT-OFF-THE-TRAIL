@@ -417,22 +417,57 @@ function showConversation(lines, done, parkIndex = stage, position = 0) {
   $('conversation').showModal();
 }
 
+const comicListening = new Set(['bigfoot', 'ranger', 'cub', 'chupacabra', 'mothman', 'wendigo', 'nessie', 'kraken', 'alien']);
+const comicSpeaking = new Set(['bigfoot', 'ranger', 'cub']);
+
+function conversationPartner(speaker, chapter) {
+  const isPartner = line => line && (line[3] ?? scenePark) === chapter &&
+    line[0] && line[0] !== 'narrator' && line[0] !== speaker;
+  for (let distance = 1; distance < sceneLines.length; distance++) {
+    const next = sceneLines[scenePosition + distance];
+    const previous = sceneLines[scenePosition - distance];
+    if (isPartner(next)) return next[0];
+    if (isPartner(previous)) return previous[0];
+  }
+  if (speaker !== 'bigfoot') return 'bigfoot';
+  return parks[Math.max(0, chapter)].allies.find(ally => ally !== 'bigfoot') || 'ranger';
+}
+
+function conversationSprite(character, pose, listening = false) {
+  const asset = character === 'bigfoot' ? playerSkin().id : character;
+  if (asset !== character) return `assets/${asset}.webp`;
+  if (listening && comicListening.has(character)) return `assets/${character}-comic-listen.webp`;
+  if (comicSpeaking.has(character) && (!pose || character === 'ranger')) return `assets/${character}-comic-speak.webp`;
+  if (character === 'nessie') return 'assets/nessie-dialogue.webp';
+  const variant = pose && pose !== 'watch' ? `-${pose}` : '';
+  return `assets/${character}${variant}.webp`;
+}
+
 function renderConversation() {
   const [speaker, line, pose, chapter] = sceneLines[scenePosition];
-  $('conversation-scene').style.backgroundImage = `linear-gradient(0deg,#0c211a66,#142b1633),url('assets/park-${chapter === -1 ? 0 : chapter ?? scenePark}.webp')`;
+  const location = chapter ?? scenePark;
+  const scene = $('conversation-scene');
+  scene.style.backgroundImage = `url('assets/park-${Math.max(0, location)}.webp')`;
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
     : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
   $('conversation-title').textContent = speaker === 'narrator' ? 'Before the trail' : speaker ? speakers[speaker] : 'Home at Last';
   $('conversation-line').textContent = line;
   const portrait = $('conversation-portrait');
+  const listener = $('conversation-listener');
   const finale = $('story-finale');
-  portrait.hidden = !speaker || speaker === 'narrator';
+  const spoken = Boolean(speaker && speaker !== 'narrator');
+  $('comic-cast').hidden = !spoken;
   finale.hidden = Boolean(speaker);
-  if (speaker && speaker !== 'narrator') {
-    const asset = speaker === 'bigfoot' ? playerSkin().id : speaker;
-    const variant = pose && pose !== 'watch' && speaker !== 'ranger' && asset === speaker ? `-${pose}` : '';
-    portrait.src = speaker === 'nessie' ? 'assets/nessie-dialogue.webp' : `assets/${asset}${variant}.webp`;
+  scene.dataset.speakerSide = 'caption';
+  if (spoken) {
+    const partner = conversationPartner(speaker, location);
+    const left = partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
+    scene.dataset.speakerSide = left ? 'left' : 'right';
+    portrait.alt = speakers[speaker];
+    listener.alt = speakers[partner];
+    portrait.src = conversationSprite(speaker, pose);
+    listener.src = conversationSprite(partner, undefined, true);
   } else if (!speaker && !finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }
