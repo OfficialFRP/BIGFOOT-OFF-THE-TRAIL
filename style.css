@@ -51,8 +51,8 @@ dialog::backdrop{background:#07110edb}
 #slots{display:grid;gap:8px}
 #slots button{text-align:left}
 #slots small{display:block;color:var(--muted);margin-top:3px}
-#credits{padding:0;width:min(640px,calc(100% - 28px));max-width:none}
-.credit-scene{min-height:330px;padding:28px;display:grid;place-content:center;text-align:center;background:linear-gradient(#081610bd,#081610df),url('assets/hero.webp') center/cover}
+#credits{padding:0;width:min(940px,calc(100% - 20px));max-width:none}
+.credit-scene{min-height:min(510px,80dvh);padding:clamp(16px,4vw,34px);display:grid;place-content:center;text-align:center;background:linear-gradient(#081610bd,#081610df),url('assets/hero.webp') center/cover}
 .credit-scene h2{font:800 clamp(1.85rem,7vw,3.8rem)/1.05 Georgia,serif;margin:8px 0 16px}
 #credit-skip{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;display:flex;justify-content:center;align-items:end;padding:14px}
 #credit-skip span{border:1px solid #f2c68180;border-radius:8px;background:#12271f55;padding:9px 13px}
@@ -276,7 +276,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #game .puzzle-controls {padding:5px 7px;border-radius:8px;background:#102019df}
 .aid-panel {display:grid;align-content:start;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#102019ec}
 .aid-panel img {display:block;width:100%;height:clamp(55px,15vh,120px);object-fit:contain}
-.aid-dialogue {padding:8px;border-radius:8px;background:#263d31}
+.aid-dialogue {padding:8px;border-radius:24px 29px 25px 28px / 18px 21px 18px 20px;background:#263d31}
 .aid-dialogue p {margin:4px 0 0;font-size:.85rem;line-height:1.32}
 @media(min-width:681px) and (min-height:521px){
   #game .play {grid-template-columns:minmax(0,1fr) minmax(145px,195px);column-gap:4px}
@@ -338,20 +338,20 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   isolation:isolate;border-bottom:3px solid #182b22;background-position:center;background-size:cover;
 }
 #conversation .conversation-copy{
-  z-index:1;align-self:start;width:min(76%,565px);margin:11px 12px 8px;padding:5px 11px;
-  background:#fff8df;border-color:#253122;border-radius:17px;box-shadow:3px 4px 0 #273225bb;
+  z-index:1;align-self:start;width:min(76%,565px);margin:11px 12px 8px;padding:10px 22px;
+  background:#fff8df;border-color:#253122;border-radius:44% 48% 45% 47% / 33% 36% 34% 35%;box-shadow:3px 4px 0 #273225bb;
 }
 #conversation .conversation-copy::before{
-  top:auto;bottom:-9px;left:22%;width:13px;height:13px;
+  top:auto;bottom:-7px;left:32%;width:13px;height:13px;
   background:#fff8df;border:0;border-right:3px solid #253122;border-bottom:3px solid #253122;
 }
 #conversation [data-speaker-side="right"] .conversation-copy{justify-self:end;margin-right:54px}
-#conversation [data-speaker-side="right"] .conversation-copy::before{left:auto;right:16%}
-#conversation [data-speaker-side="caption"] .conversation-copy{border-radius:5px;margin-bottom:8px}
+#conversation [data-speaker-side="right"] .conversation-copy::before{left:auto;right:30%}
+#conversation [data-speaker-side="caption"] .conversation-copy{border-radius:26px 30px 25px 28px;margin-bottom:8px}
 #conversation [data-speaker-side="caption"] .conversation-copy::before{display:none}
 #conversation .conversation-copy h2{margin:4px 0 3px;font-size:clamp(.96rem,3.5vw,1.25rem)}
 #conversation .conversation-copy p{margin:0 0 4px;line-height:1.3}
-#conversation .conversation-copy .scene-progress{font-size:.72rem}
+#conversation .conversation-copy .scene-progress{font-size:.72rem;text-align:center}
 .comic-cast{display:flex;justify-content:space-between;align-items:end;min-height:0;padding:0 5%}
 #conversation .comic-cast img{
   width:46%;height:clamp(132px,34dvh,275px);object-fit:contain;object-position:bottom;border-radius:0;
@@ -364,7 +364,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #conversation-x{z-index:4}
 #conversation .conversation-keys{margin-top:6px}
 @media(max-width:440px){
-  #conversation .conversation-copy{width:min(78%,565px);padding:4px 8px}
+  #conversation .conversation-copy{width:min(79%,565px);padding:8px 14px}
   #conversation [data-speaker-side="right"] .conversation-copy{margin-right:45px}
   #conversation .conversation-copy p{font-size:.86rem}
   #conversation .conversation-copy .scene-progress{font-size:.69rem}
@@ -396,4 +396,20 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 @media(max-height:420px){
   #conversation .dialogue-controls{padding-bottom:0}
   #conversation .conversation-keys{margin-bottom:5px}
+}
+
+#conversation .illustrated-scene{
+  min-height:clamp(240px,58dvh,465px);
+  background-position:center bottom;
+}
+@media(max-width:540px){
+  #conversation .illustrated-scene{
+    min-height:clamp(230px,45dvh,310px);
+    background-repeat:no-repeat;
+    background-color:#283d32;
+    background-size:100% auto;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  #conversation .illustrated-scene{min-height:58dvh}
 }

@@ -146,25 +146,28 @@ const speakers = {
 };
 
 const prologue = [
-  ['narrator', 'The storm at Shenandoah', null, -1],
-  ['bigfoot', 'The creek tore through our trail. Little Foot and the rest of my tribe were on the other side.', 'worried', -1],
-  ['narrator', 'At the flooded footbridge', null, -1],
-  ['ranger', 'You pulled me out when the bridge gave way. I’m Mary. Are those little footprints from someone you’re looking for?', null, -1],
+  ['narrator', 'Rain fell all night in Shenandoah. The creek rose over the footbridge.', null, -1],
+  ['bigfoot', 'The creek washed our trail away. My cub and the rest of my family were on the other side.', 'worried', -1],
+  ['narrator', 'At the flooded bridge, Bigfoot pulled a ranger to safety.', null, -1],
+  ['ranger', 'Thanks for pulling me out! I’m Ranger Mary. This little squirrel on my shoulder is Pip.', null, -1],
   ['bigfoot', 'My cub. If people follow those tracks, they’ll find our whole tribe.', 'worried', -1],
-  ['ranger', 'Then I’ll keep the trail closed and get you there first. Families belong together, whoever they are.', null, -1],
-  ['narrator', 'At first light, they set off to follow the smallest tracks.', null, -1]
+  ['ranger', 'You helped me. Now it’s my turn. I’ll close the trail while we look for your cub.', null, -1],
+  ['narrator', 'Pip peeked out from under Mary’s hat. At dawn, the three friends followed the tiniest tracks.', null, -1]
 ];
 
 const scenes = [
   {
     arrival: [
+      ['narrator', 'The morning sun lit up a trail of tiny prints in the mud.'],
       ['ranger', 'Base, this is Ranger Mary. Two sets of tracks at the trailhead. One is so small I nearly missed it.', 'alert'],
       ['bigfoot', 'That’s my kid. We got separated in the storm, and our trail home washed out.', 'worried'],
       ['ranger', 'Put the cameras away. Show me where those little prints go.', 'soft'],
-      ['bigfoot', 'We taught Little Foot to bend a fern when the trail splits. They remembered.', 'hopeful'],
-      ['bigfoot', 'South. And that’s a bent fern by the path. We only do that when we want someone to follow.', 'hopeful']
+      ['bigfoot', 'See that bent fern? I taught Little Foot to leave one where the trail splits.', 'hopeful'],
+      ['bigfoot', 'It points south. Pip has spotted another one!', 'hopeful']
     ],
     departure: [
+      ['ranger', 'Pip tucked a fern tip into her nest once. I think she knows just how clever your cub is.'],
+      ['bigfoot', 'Little Foot will want to thank her. Does Pip like acorns?'],
       ['bigfoot', 'A fern, then another, and now muddy prints pointing south. They’re leaving me a trail on purpose.', 'hopeful'],
       ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'alert'],
       ['bigfoot', 'If my family reaches the old meeting grove, they’ll wait there as long as they can.', 'worried']
@@ -172,13 +175,16 @@ const scenes = [
   },
   {
     arrival: [
+      ['narrator', 'At Big Bend, a friend popped out from behind a cactus.'],
       ['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'],
       ['bigfoot', 'Once. They offered me the boxes. Did another set of feet like mine come through?', 'worried'],
-      ['chupacabra', 'Half your size, twice your speed. They asked me to send you to a friend with wings.'],
+      ['chupacabra', 'Half your size, twice your speed! Your cub told me to send you to my friend with wings.'],
       ['chupacabra', 'I saw more footprints on the ridge. Your cub wasn’t alone by then.'],
       ['bigfoot', 'Show me which way. I’ll help you erase the tracks as we go.', 'hopeful']
     ],
     departure: [
+      ['bigfoot', 'Were they scared to cross the canyon?'],
+      ['chupacabra', 'A little. I told them how brave you can be even when your knees shake.', 'gesture'],
       ['chupacabra', 'That moth-wing mark on the canyon wall means the Smokies. My friend will be watching the creek.'],
       ['bigfoot', 'Thanks for keeping a secret bigger than your whole canyon.', 'hopeful'],
       ['chupacabra', 'Go on. I’ll sweep the last prints away before the next hikers come through.']
@@ -186,6 +192,7 @@ const scenes = [
   },
   {
     arrival: [
+      ['narrator', 'Mist filled the Smoky Mountains. Two red eyes glowed across the creek.'],
       ['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?', 'worried'],
       ['mothman', 'I flew the creek twice. The little one crossed before the water rose.', 'watch'],
       ['mothman', 'From above I could see the whole group. They kept the little one in the middle.', 'guide'],
@@ -193,6 +200,8 @@ const scenes = [
       ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.', 'guide']
     ],
     departure: [
+      ['bigfoot', 'Can you fly in all this fog?'],
+      ['mothman', 'I can hear the creek below me. Follow my voice and we’ll both find the bank.', 'gesture'],
       ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'guide'],
       ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful'],
       ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'soft']
@@ -200,13 +209,16 @@ const scenes = [
   },
   {
     arrival: [
+      ['narrator', 'Steam rose between the snowy trees of Yellowstone.'],
       ['wendigo', 'Stop. The snow is hiding a hot spring, and the rangers found prints by the steam vents.', 'watch'],
       ['bigfoot', 'Did my kid make it across? I can barely see my own toes.', 'worried'],
-      ['wendigo', 'I walked beside them to the last plank. Look for the frost-free boards. I’ll walk beside you too.', 'guide'],
+      ['wendigo', 'I walked beside your cub. See the wooden path? I’ll walk beside you, too.', 'guide'],
       ['wendigo', 'They waited for each other in the steam. I heard voices counting every footstep.', 'guide'],
       ['bigfoot', 'Lead on. If I grab your hand, pretend it was for balance.', 'hopeful']
     ],
     departure: [
+      ['bigfoot', 'Did Little Foot get scared when the steam hid the trail?'],
+      ['wendigo', 'We counted our steps together. By ten, your cub was laughing.'],
       ['wendigo', 'At the coast, call for Nessie. Your child asked her to wait for you.', 'guide'],
       ['ranger', 'Base, both sets of prints are headed toward the coast. Get those boats out of the shallows.', 'alert'],
       ['bigfoot', 'Thanks, Mary. Little Foot hates the sound of boat motors.', 'hopeful']
@@ -214,14 +226,17 @@ const scenes = [
   },
   {
     arrival: [
+      ['narrator', 'On the Olympic shore, a long neck rose from the waves.'],
       ['bigfoot', 'Suspicious footprints stop at the tide line. Anyone here know how to swim?', 'worried'],
       ['nessie', 'Hop on. I ferried the little one through here yesterday.'],
       ['nessie', 'Your family waited on the far shore until I brought everyone across. We’ll get you there too.'],
-      ['kraken', 'I’ll hold the current back, but when I say go, I mean go.', 'watch'],
+      ['kraken', 'See that big whirlpool? I’ll hold the water back. When I call out, paddle!', 'watch'],
       ['siren', 'Each time I sing, look for a rock above the water. The waves can hide the next step.'],
       ['bigfoot', 'A piggyback, a lookout, and a choir. I’m never traveling alone again.', 'hopeful']
     ],
     departure: [
+      ['nessie', 'Hold on tight! The waves get bumpy here.', 'gesture'],
+      ['bigfoot', 'My knees are bouncing higher than the waves!'],
       ['kraken', 'Dry land. You can let go of my tentacle now.', 'guide'],
       ['bigfoot', 'Look! Little footprints above the tide, and a light over the ridge.', 'hopeful'],
       ['siren', 'The lights have been waiting for someone. I think it’s you.'],
@@ -230,7 +245,8 @@ const scenes = [
   },
   {
     arrival: [
-      ['alien', 'We studied the suspicious footprints from orbit. Yours were easy to spot.'],
+      ['narrator', 'At Mount Rainier, a light dropped from the sky. Round paths appeared in the grass.'],
+      ['alien', 'We saw your suspicious footprints from our UFO. Those are some big feet!'],
       ['bigfoot', 'What about the smaller ones? Did you see where they went?', 'worried'],
       ['cub', 'Dad! I can see you from the trees. The circles are the places it’s safe to step!', 'curious'],
       ['cub', 'Everyone’s here! We’ve been taking turns watching for you from the high branches.', 'joy'],
@@ -238,6 +254,8 @@ const scenes = [
     ],
     departure: [
       ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'soft'],
+      ['cub', 'I saved you a seat by the fire.'],
+      ['bigfoot', 'I’ll sit there if you save me a spot beside you.'],
       ['cub', 'I left prints all the way here. I got pretty good at making the muddy ones.', 'joy'],
       ['bigfoot', 'You sure did. Next time we’ll leave prints side by side.', 'hopeful'],
       ['cub', 'Can we go home now? I’m starving.', 'joy'],
@@ -418,7 +436,8 @@ function showConversation(lines, done, parkIndex = stage, position = 0) {
 }
 
 const comicListening = new Set(['bigfoot', 'ranger', 'cub', 'chupacabra', 'mothman', 'wendigo', 'nessie', 'kraken', 'alien']);
-const comicSpeaking = new Set(['bigfoot', 'ranger', 'cub']);
+const comicSpeaking = new Set(['bigfoot', 'ranger', 'cub', 'chupacabra', 'mothman', 'nessie']);
+const illustratedPartners = ['ranger', 'chupacabra', 'mothman', 'wendigo', 'nessie', 'alien'];
 
 function conversationPartner(speaker, chapter) {
   const isPartner = line => line && (line[3] ?? scenePark) === chapter &&
@@ -437,7 +456,7 @@ function conversationSprite(character, pose, listening = false) {
   const asset = character === 'bigfoot' ? playerSkin().id : character;
   if (asset !== character) return `assets/${asset}.webp`;
   if (listening && comicListening.has(character)) return `assets/${character}-comic-listen.webp`;
-  if (comicSpeaking.has(character) && (!pose || character === 'ranger')) return `assets/${character}-comic-speak.webp`;
+  if (comicSpeaking.has(character) && (!pose || pose === 'gesture' || character === 'ranger')) return `assets/${character}-comic-speak.webp`;
   if (character === 'nessie') return 'assets/nessie-dialogue.webp';
   const variant = pose && pose !== 'watch' ? `-${pose}` : '';
   return `assets/${character}${variant}.webp`;
@@ -447,23 +466,31 @@ function renderConversation() {
   const [speaker, line, pose, chapter] = sceneLines[scenePosition];
   const location = chapter ?? scenePark;
   const scene = $('conversation-scene');
-  scene.style.backgroundImage = `url('assets/park-${Math.max(0, location)}.webp')`;
+  const parkIndex = Math.max(0, location);
+  const spoken = Boolean(speaker && speaker !== 'narrator');
+  const partner = spoken ? conversationPartner(speaker, location) : undefined;
+  const lead = illustratedPartners[parkIndex];
+  const illustratedPair = pose !== 'gesture' && playerSkin().id === 'bigfoot' &&
+    ((speaker === 'bigfoot' && partner === lead) || (speaker === lead && partner === 'bigfoot'));
+  const illustrated = speaker === 'narrator' || illustratedPair;
+  scene.classList.toggle('illustrated-scene', illustrated);
+  scene.style.backgroundImage = `url('assets/${illustrated ? 'story' : 'park'}-${parkIndex}.webp')`;
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
     : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
-  $('conversation-title').textContent = speaker === 'narrator' ? 'Before the trail' : speaker ? speakers[speaker] : 'Home at Last';
+  $('conversation-title').textContent = speaker === 'narrator' ? (location < 0 ? 'Before the trail' : parks[location].name) : speaker ? speakers[speaker] : 'Home at Last';
   $('conversation-line').textContent = line;
   const portrait = $('conversation-portrait');
   const listener = $('conversation-listener');
   const finale = $('story-finale');
-  const spoken = Boolean(speaker && speaker !== 'narrator');
-  $('comic-cast').hidden = !spoken;
+  $('comic-cast').hidden = !spoken || illustratedPair;
   finale.hidden = Boolean(speaker);
   scene.dataset.speakerSide = 'caption';
   if (spoken) {
-    const partner = conversationPartner(speaker, location);
-    const left = partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
+    const left = illustratedPair ? speaker === 'bigfoot' : partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
     scene.dataset.speakerSide = left ? 'left' : 'right';
+  }
+  if (spoken && !illustratedPair) {
     portrait.alt = speakers[speaker];
     listener.alt = speakers[partner];
     portrait.src = conversationSprite(speaker, pose);
