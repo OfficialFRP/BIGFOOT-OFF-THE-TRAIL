@@ -266,7 +266,7 @@ const scenes = [
       ['ranger', 'Stay by the cedar, Little Foot. Your dad will be there in a minute.', 'reassure']
     ],
     departure: [
-      ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'reassure'],
+      ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'field-radio'],
       ['alien', 'The trail from the grove to your den is clear. I’ll light the way from above.'],
       ['bigfoot', 'You got us to the same patch of woods. Thanks for bringing our family home.', 'hopeful'],
       ['cub', 'I saved you a seat by the fire.'],
@@ -542,7 +542,10 @@ function renderFloodPage(page) {
     const panelNumber = document.createElement('span');
     panelNumber.className = 'comic-panel-number';
     panelNumber.textContent = `${Object.keys(floodPages).indexOf(page) * 4 + index + 1} / 12`;
-    panel.append(art, panelNumber, bubble);
+    const media = document.createElement('div');
+    media.className = 'flood-panel-media';
+    media.append(art);
+    panel.append(media, panelNumber, bubble);
     return panel;
   });
   $('flood-panels').replaceChildren(...panels);
@@ -550,27 +553,28 @@ function renderFloodPage(page) {
 
 function positionSpeechBubble() {
   const scene = $('conversation-scene');
-  const speaker = $('conversation-portrait');
-  if (!scene.dataset.speaker || speaker.hidden || !speaker.complete || !speaker.naturalWidth) return;
+  if (!scene.dataset.speaker) return;
   const frame = scene.getBoundingClientRect();
-  const portrait = speaker.getBoundingClientRect();
-  if (!frame.height || !portrait.height) return;
+  if (!frame.height) return;
+
   const bubble = $('conversation-title').parentElement;
-  const spriteHeight = Math.min(portrait.height, portrait.width * speaker.naturalHeight / speaker.naturalWidth);
-  let face = portrait.bottom - frame.top - spriteHeight * .87;
-  const listener = $('conversation-listener');
-  if (!listener.hidden && listener.naturalWidth) {
-    const other = listener.getBoundingClientRect();
-    const bubbleRect = bubble.getBoundingClientRect();
-    const otherWidth = Math.min(other.width, other.height * listener.naturalWidth / listener.naturalHeight);
-    const center = (other.left + other.right) / 2;
-    if (bubbleRect.left < center + otherWidth * .32 && bubbleRect.right > center - otherWidth * .32) {
-      const otherHeight = Math.min(other.height, other.width * listener.naturalHeight / listener.naturalWidth);
-      face = Math.min(face, other.bottom - frame.top - otherHeight * .88);
-    }
+  const minimumEdge = bubble.offsetHeight + 30;
+  scene.style.setProperty('--cast-clearance', `${minimumEdge + 13}px`);
+
+  let firstCharacter = frame.height;
+  for (const sprite of [$('conversation-portrait'), $('conversation-listener')]) {
+    if (sprite.hidden || !sprite.complete || !sprite.naturalWidth) continue;
+    const box = sprite.getBoundingClientRect();
+    const height = Math.min(box.height, box.width * sprite.naturalHeight / sprite.naturalWidth);
+    firstCharacter = Math.min(firstCharacter, box.bottom - frame.top - height);
   }
-  const bubbleEdge = Math.max(bubble.offsetHeight + 7, face - 7);
-  scene.style.setProperty('--speech-bottom', `${Math.max(10, frame.height - bubbleEdge)}px`);
+  if (scene.classList.contains('ocean-conversation')) {
+    const illustrationHeight = Math.min(frame.height, frame.width / 2);
+    // The swimmers are painted near the center of the shoreline illustration.
+    firstCharacter = Math.min(firstCharacter, frame.height / 2 - illustrationHeight * .11);
+  }
+  const edge = Math.max(minimumEdge, firstCharacter - 13);
+  scene.style.setProperty('--speech-bottom', `${frame.height - edge}px`);
 }
 
 function renderConversation() {
@@ -635,6 +639,7 @@ function renderConversation() {
   scene.dataset.speakerSide = 'caption';
   scene.dataset.speaker = spoken ? speaker : '';
   scene.style.removeProperty('--speech-bottom');
+  scene.style.removeProperty('--cast-clearance');
   if (spoken) {
     const left = ocean ? !waterCharacters.has(speaker) :
       partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);

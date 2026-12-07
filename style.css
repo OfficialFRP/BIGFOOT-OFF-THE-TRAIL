@@ -358,7 +358,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #conversation [data-speaker-side="right"] #conversation-portrait,
 #conversation [data-speaker-side="left"] #conversation-listener{right:0;left:auto;scale:-1 1}
 #conversation .conversation-copy{
-  --bubble:rgba(255,249,231,.82);
+  --bubble:rgba(255,249,231,.76);
   position:absolute;z-index:2;top:9px;left:10px;margin:0;
   width:max-content;max-width:min(72%,540px);padding:6px 14px 8px;
   background:var(--bubble);color:#14291f;border:2px solid #273b2e;
@@ -420,12 +420,12 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 .hero h1{font-size:clamp(2rem,5vw,4.5rem)}
 #credit-overlook{object-fit:contain}
 .aid-dialogue{
-  position:relative;background:#fff8dfd4;color:#263122;border:2px solid #263122;
+  position:relative;background:#fff8dfc5;color:#263122;border:2px solid #263122;
   border-radius:35% 42% 44% 36% / 33% 39% 36% 32%;box-shadow:2px 2px 0 #0a1611;
 }
 .aid-dialogue::before{
   content:'';position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;
-  background:#fff8dfd4;border-top:2px solid #263122;border-left:2px solid #263122;
+  background:#fff8dfc5;border-top:2px solid #263122;border-left:2px solid #263122;
   transform:rotate(45deg);
 }
 @media(max-width:680px){
@@ -489,16 +489,18 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 }
 #flood-panels figure{
   position:relative;margin:0;min-width:0;min-height:0;overflow:hidden;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;
   background:#253e33;border:1px solid #5a6d5b;border-radius:6px;
 }
-.flood-panel-art{position:absolute;inset:0;background-size:200% 200%}
+.flood-panel-media{min-height:0;min-width:0;container-type:size;display:grid;place-items:center;background:#1b3128}
+.flood-panel-art{width:auto;height:min(100cqh,66.667cqw);aspect-ratio:3/2;background-size:200% 200%}
 .flood-panel-art.single-panel{background-size:cover;background-position:center}
 #flood-panels figcaption{
-  position:absolute;left:4px;bottom:4px;width:max-content;max-width:calc(100% - 8px);
+  position:relative;justify-self:start;margin:3px 4px 4px;width:max-content;max-width:calc(100% - 8px);
   color:#14291f;background:#fff9e9df;padding:4px 7px;border-radius:11px;
   font-size:clamp(.65rem,2.6vw,.91rem);line-height:1.13;
 }
-#flood-panels figure:nth-child(even) figcaption{left:auto;right:4px}
+#flood-panels figure:nth-child(even) figcaption{justify-self:end}
 #flood-panels figcaption::before{
   content:'';position:absolute;bottom:100%;left:14px;width:8px;height:6px;
   background:inherit;clip-path:polygon(55% 0,100% 100%,0 100%);
@@ -550,7 +552,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   left:auto;right:13%;
 }
 #conversation .conversation-scene[data-speaker="chupacabra"]:not(.park-transition) .conversation-copy{bottom:var(--speech-bottom,45%)}
-#conversation .conversation-scene.ocean-conversation[data-speaker-side="right"] .conversation-copy{bottom:51%}
+#conversation .conversation-scene.ocean-conversation[data-speaker-side="right"] .conversation-copy{bottom:var(--speech-bottom,60%)}
 #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy h2{font-size:.72rem}
 #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy p{
   font-size:clamp(.72rem,2.6vw,.9rem);line-height:1.2;
@@ -622,7 +624,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 }
 #conversation .conversation-scene[data-speaker-side="left"] .conversation-copy::before{left:31%}
 #conversation .conversation-scene[data-speaker-side="right"] .conversation-copy::before{right:31%}
-#flood-panels figcaption{border-radius:43% 46% 44% 45% / 35% 38% 36% 36%;text-align:center;padding:6px 12px;background:#fff9e9cc}
+#flood-panels figcaption{border-radius:43% 46% 44% 45% / 35% 38% 36% 36%;text-align:center;padding:6px 12px;background:#fff9e9be;overflow-wrap:anywhere;text-wrap:pretty}
 .aid-dialogue{border-radius:48% 50% 47% 44% / 36% 41% 34% 39%;padding-inline:10px}
 #conversation .creek-conversation .comic-cast{left:4%;right:4%}
 #conversation .creek-conversation .comic-cast img[data-character="mothman"]{width:51%;height:min(90%,32vw,294px)}
@@ -635,4 +637,15 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 @media(max-height:390px){
   #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{padding:6px 15px}
   #flood-panels figcaption{padding:4px 7px}
+}
+
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .comic-cast{
+  top:max(29%,var(--cast-clearance,0px));
+}
+#flood-panels figcaption{
+  padding:5px clamp(7px,2.3vw,13px);
+  border-radius:32% 39% 34% 38% / 32% 36% 33% 35%;
+}
+@media(max-height:390px){
+  #flood-panels figcaption{padding:3px 7px}
 }
