@@ -148,15 +148,15 @@ const speakers = {
 const floodPages = {
   flood: [
     ['Ranger Mary', 'Base, close the trail. Water’s over the bridge!', 'Mary radios from the footbridge as rain pounds the swollen creek.'],
-    ['Ranger Mary', 'The boards are giving way!', 'The flood tears the center span free and Mary loses her footing.'],
-    ['Ranger Mary', 'Help! I can’t reach the bank!', 'The current sweeps Mary downstream as Pip clings to her.'],
-    ['Bigfoot', 'I see you! Reach for my hand!', 'Bigfoot spots Mary in the rapids and rushes toward the bank.']
+    ['Ranger Mary', 'The bridge is breaking up!', 'The flood tears the center span free and Mary loses her footing.'],
+    ['Ranger Mary', 'Help! The current’s too strong!', 'The current sweeps Mary downstream as Pip clings to her.'],
+    ['Bigfoot', 'Hold on, Ranger! I see you!', 'Bigfoot spots Mary in the rapids and rushes toward the bank.']
   ],
   rescue: [
-    ['Bigfoot', 'Ranger, I’m right here. Reach up!', 'Bigfoot braces against a tree and reaches down to Mary.'],
-    ['Ranger Mary', 'I’ve got your hand. Don’t let go!', 'Their hands clasp above the rushing water.'],
-    ['Ranger Mary', 'I’m on solid ground. Pip, are you all right?', 'Mary is safely on the grassy bank beside Bigfoot, with Pip at her shoulder.'],
-    ['Ranger Mary', 'I went under. You saved me. I’m Mary.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
+    ['Bigfoot', 'Reach up! I’m right here.', 'Bigfoot braces against a tree and reaches down to Mary.'],
+    ['Ranger Mary', 'I’ve got your hand!', 'Their hands clasp above the rushing water.'],
+    ['Ranger Mary', 'We’re on dry ground. Pip, are you okay?', 'Mary is safely on the grassy bank beside Bigfoot, with Pip at her shoulder.'],
+    ['Ranger Mary', 'I thought I was gone. Thank you. I’m Mary.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
   ],
   tracks: [
     ['Ranger Mary', 'The whole bridge is gone. We’ll take the ridge trail.', 'In the morning, Mary and Bigfoot look back at the missing bridge span.'],
@@ -527,6 +527,7 @@ function renderFloodPage(page) {
     const art = document.createElement('div');
     const bubble = document.createElement('figcaption');
     const label = document.createElement('strong');
+    const dialogue = document.createElement('p');
     art.className = 'flood-panel-art';
     if (page === 'rescue' && index === 2) {
       art.style.backgroundImage = "url('assets/prologue-rescue-safe-bank.webp')";
@@ -538,7 +539,8 @@ function renderFloodPage(page) {
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', description);
     label.textContent = name;
-    bubble.append(label, line);
+    dialogue.textContent = line;
+    bubble.append(label, dialogue);
     const panelNumber = document.createElement('span');
     panelNumber.className = 'comic-panel-number';
     panelNumber.textContent = `${Object.keys(floodPages).indexOf(page) * 4 + index + 1} / 12`;
