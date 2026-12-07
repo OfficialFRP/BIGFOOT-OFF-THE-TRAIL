@@ -466,6 +466,8 @@ function openStoryBoard(index) {
 }
 
 let sceneLines, scenePosition, scenePark, afterScene;
+let conversationRevision = 0;
+const conversationImages = new Map();
 
 function playerSkin() {
   return skins.find(option => option.id === currentSave().skin && canEquip(option)) || skins[0];
@@ -476,20 +478,21 @@ function showConversation(lines, done, parkIndex = stage, position = 0) {
   scenePosition = position;
   scenePark = parkIndex;
   afterScene = done;
-  renderConversation();
+  $('conversation-scene').classList.add('loading-panel');
   $('conversation').showModal();
+  renderConversation();
 }
 
 const comicListening = new Set(['bigfoot', 'ranger', 'cub', 'chupacabra', 'mothman', 'wendigo', 'nessie', 'kraken', 'alien']);
 const comicSpeaking = new Set(['bigfoot', 'ranger', 'cub', 'chupacabra', 'mothman', 'nessie']);
 const illustratedPartners = ['ranger', 'chupacabra', 'mothman', 'wendigo', 'nessie', 'alien'];
 
-function conversationPartner(speaker, chapter) {
+function conversationPartner(speaker, chapter, position) {
   const isPartner = line => line && (line[3] ?? scenePark) === chapter &&
     speakers[line[0]] && line[0] !== speaker;
   for (let distance = 1; distance < sceneLines.length; distance++) {
-    const next = sceneLines[scenePosition + distance];
-    const previous = sceneLines[scenePosition - distance];
+    const next = sceneLines[position + distance];
+    const previous = sceneLines[position - distance];
     if (isPartner(next)) return next[0];
     if (isPartner(previous)) return previous[0];
   }
@@ -576,15 +579,66 @@ function positionSpeechBubble() {
   scene.style.setProperty('--speech-bottom', `${frame.height - edge}px`);
 }
 
-function renderConversation() {
-  const [speaker, line, pose, chapter] = sceneLines[scenePosition];
+function conversationFrame(position) {
+  const [speaker, line, pose, chapter] = sceneLines[position];
   const location = chapter ?? scenePark;
-  const scene = $('conversation-scene');
   const parkIndex = Math.max(0, location);
+  const spoken = Boolean(speakers[speaker]);
+  const partner = spoken
+    ? pose === 'creek-relief' ? 'mothman' : conversationPartner(speaker, location, position)
+    : undefined;
+  const ocean = parkIndex === 4 && spoken;
+  const swimmer = ocean ? waterCharacters.has(speaker) ? speaker : waterCharacters.has(partner) ? partner : 'nessie' : null;
+  const listener = ocean && waterCharacters.has(speaker) && waterCharacters.has(partner) ? 'bigfoot' : partner;
+  const stance = pose || (speaker === 'wendigo' && position % 2 ? 'guide' : undefined);
+  const portraitSrc = spoken && !(ocean && waterCharacters.has(speaker))
+    ? conversationSprite(speaker, stance, false, swimmer || listener) : null;
+  const listenerSrc = spoken && !(ocean && waterCharacters.has(listener))
+    ? conversationSprite(listener, undefined, true, swimmer || speaker) : null;
+  return { speaker, line, pose, location, parkIndex, spoken, partner, ocean, swimmer, listener, portraitSrc, listenerSrc };
+}
+
+function prepareConversationImage(src) {
+  if (!src) return null;
+  if (conversationImages.has(src)) return conversationImages.get(src);
+  const image = new Image();
+  const entry = { image, ready: false, available: false };
+  image.src = src;
+  entry.promise = image.decode().then(
+    () => { entry.available = true; },
+    () => { conversationImages.delete(src); }
+  ).finally(() => { entry.ready = true; });
+  conversationImages.set(src, entry);
+  return entry;
+}
+
+function renderConversation() {
+  const revision = ++conversationRevision;
+  const frame = conversationFrame(scenePosition);
+  const portraitImage = prepareConversationImage(frame.portraitSrc);
+  const listenerImage = prepareConversationImage(frame.listenerSrc);
+  const pending = [portraitImage, listenerImage].filter(image => image && !image.ready);
+  const show = () => {
+    if (revision !== conversationRevision || !$('conversation').open) return;
+    paintConversation(frame, portraitImage?.available, listenerImage?.available);
+  };
+  if (pending.length) Promise.all(pending.map(image => image.promise)).then(show);
+  else show();
+
+  for (const position of [scenePosition + 1, scenePosition - 1]) {
+    if (!sceneLines[position]) continue;
+    const neighbor = conversationFrame(position);
+    prepareConversationImage(neighbor.portraitSrc);
+    prepareConversationImage(neighbor.listenerSrc);
+  }
+}
+
+function paintConversation(frame, portraitReady, listenerReady) {
+  const { speaker, line, pose, location, parkIndex, spoken, partner, ocean, swimmer, listener: listenerCharacter } = frame;
+  const scene = $('conversation-scene');
   const transition = speaker === 'park-title';
   const cover = speaker === 'comic-cover';
   const comic = speaker === 'comic-page';
-  const spoken = Boolean(speakers[speaker]);
   const art = $('conversation-art');
   const page = $('flood-page');
   const touch = $('conversation-touch');
@@ -596,11 +650,6 @@ function renderConversation() {
   if (touch.parentElement !== touchSurface) touchSurface.append(touch);
   if (comic) renderFloodPage(pose);
   scene.classList.toggle('park-transition', transition);
-  const partner = spoken
-    ? pose === 'creek-relief' ? 'mothman' : conversationPartner(speaker, location)
-    : undefined;
-  const ocean = parkIndex === 4 && spoken;
-  const swimmer = ocean ? waterCharacters.has(speaker) ? speaker : waterCharacters.has(partner) ? partner : 'nessie' : null;
   scene.classList.toggle('ocean-conversation', ocean);
   scene.classList.remove('creek-conversation');
   art.style.backgroundImage = cover ? "url('assets/prologue-cover.webp')" :
@@ -643,18 +692,15 @@ function renderConversation() {
     const left = ocean ? !waterCharacters.has(speaker) :
       partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
     scene.dataset.speakerSide = left ? 'left' : 'right';
-    const listenerCharacter = ocean && waterCharacters.has(speaker) && waterCharacters.has(partner)
-      ? 'bigfoot' : partner;
     scene.classList.toggle('creek-conversation', parkIndex === 2 && (speaker === 'mothman' || partner === 'mothman'));
-    portrait.hidden = ocean && waterCharacters.has(speaker);
-    listener.hidden = ocean && waterCharacters.has(listenerCharacter);
+    portrait.hidden = !portraitReady;
+    listener.hidden = !listenerReady;
     portrait.dataset.character = speaker;
     listener.dataset.character = listenerCharacter;
     portrait.alt = speakers[speaker];
     listener.alt = speakers[listenerCharacter];
-    const stance = pose || (speaker === 'wendigo' && scenePosition % 2 ? 'guide' : undefined);
-    if (!portrait.hidden) portrait.src = conversationSprite(speaker, stance, false, swimmer || listenerCharacter);
-    if (!listener.hidden) listener.src = conversationSprite(listenerCharacter, undefined, true, swimmer || speaker);
+    if (portraitReady && portrait.getAttribute('src') !== frame.portraitSrc) portrait.src = frame.portraitSrc;
+    if (listenerReady && listener.getAttribute('src') !== frame.listenerSrc) listener.src = frame.listenerSrc;
   } else if (!speaker && !finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }
@@ -666,9 +712,11 @@ function renderConversation() {
   $('dialogue-next').title = nextLabel;
   touch.setAttribute('aria-label', nextLabel);
   positionSpeechBubble();
+  scene.classList.remove('loading-panel');
 }
 
 function closeConversation() {
+  conversationRevision++;
   $('conversation').close();
   const done = afterScene;
   afterScene = undefined;

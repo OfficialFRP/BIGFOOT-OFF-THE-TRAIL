@@ -340,6 +340,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   position:relative;display:block;min-height:0;height:100%;overflow:hidden;
   isolation:isolate;background:#14271f;
 }
+#conversation .loading-panel{visibility:hidden}
 #conversation .conversation-art,#flood-page{position:absolute;inset:0;height:100%;width:100%}
 #conversation .conversation-art{
   display:grid;place-items:center;background-position:center;background-size:cover;
@@ -358,7 +359,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #conversation [data-speaker-side="right"] #conversation-portrait,
 #conversation [data-speaker-side="left"] #conversation-listener{right:0;left:auto;scale:-1 1}
 #conversation .conversation-copy{
-  --bubble:rgba(255,249,231,.76);
+  --bubble:rgba(255,249,231,.68);
   position:absolute;z-index:2;top:9px;left:10px;margin:0;
   width:max-content;max-width:min(72%,540px);padding:6px 14px 8px;
   background:var(--bubble);color:#14291f;border:2px solid #273b2e;
@@ -416,12 +417,12 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 .hero h1{font-size:clamp(2rem,5vw,4.5rem)}
 #credit-overlook{object-fit:contain}
 .aid-dialogue{
-  position:relative;background:#fff8dfc5;color:#263122;border:2px solid #263122;
+  position:relative;background:#fff8dfb5;color:#263122;border:2px solid #263122;
   border-radius:35% 42% 44% 36% / 33% 39% 36% 32%;box-shadow:2px 2px 0 #0a1611;
 }
 .aid-dialogue::before{
   content:'';position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;
-  background:#fff8dfc5;border-top:2px solid #263122;border-left:2px solid #263122;
+  background:#fff8dfb5;border-top:2px solid #263122;border-left:2px solid #263122;
   transform:rotate(45deg);
 }
 @media(max-width:680px){
@@ -491,7 +492,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 .flood-panel-art.single-panel{background-size:cover;background-position:center}
 #flood-panels figcaption{
   position:absolute;inset:auto auto 5px 5px;width:max-content;max-width:calc(100% - 10px);
-  background:#fff9e9e8;color:#14291f;border:1px solid #324439;
+  background:#fff9e9c7;color:#14291f;border:1px solid #324439;
   border-radius:24px 23px 25px 22px;text-align:center;
   padding:clamp(4px,1vw,8px) clamp(8px,2.2vw,16px);
   font-size:clamp(.68rem,2.8vw,.94rem);line-height:1.22;
@@ -651,4 +652,20 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 }
 @media(orientation:portrait) and (max-height:519px){
   .menu-art img{object-position:center 25%}
+}
+
+@media (orientation:portrait) and (max-height:440px){
+  body:has(#game:not([hidden])) > header{padding-inline:6px;column-gap:4px}
+  body:has(#game:not([hidden])) header :is(button,select,.inspire-link){min-height:32px}
+  body:has(#game:not([hidden])) header .header-actions{width:100%;flex-wrap:nowrap;gap:3px}
+  body:has(#game:not([hidden])) .header-actions :is(button,select){padding:2px 4px;font-size:.68rem}
+  body:has(#game:not([hidden])) .difficulty-label{font-size:.64rem}
+  #game .mission{padding-block:2px}
+  #game .mission h1{margin-block:1px}
+  #game .toolbar button{min-height:32px;padding-block:2px}
+  #game #status{margin:2px 0 0}
+  #game .aid-panel{padding:3px;gap:3px;translate:none}
+  #game .aid-dialogue{padding:3px 6px}
+  #game .aid-dialogue p{margin-top:2px;line-height:1.1}
+  #game #aid{min-height:32px;padding-block:3px}
 }
