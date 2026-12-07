@@ -147,7 +147,7 @@ const speakers = {
 
 const floodPages = {
   flood: [
-    ['Ranger Mary', 'Base, close the Shenandoah trail. The creek is over the bridge.', 'Mary radios from the footbridge as rain pounds the swollen creek.'],
+    ['Ranger Mary', 'Base, close the trail. Water’s over the bridge!', 'Mary radios from the footbridge as rain pounds the swollen creek.'],
     ['Ranger Mary', 'The boards are giving way!', 'The flood tears the center span free and Mary loses her footing.'],
     ['Ranger Mary', 'Help! I can’t reach the bank!', 'The current sweeps Mary downstream as Pip clings to her.'],
     ['Bigfoot', 'I see you! Reach for my hand!', 'Bigfoot spots Mary in the rapids and rushes toward the bank.']
@@ -156,13 +156,13 @@ const floodPages = {
     ['Bigfoot', 'Ranger, I’m right here. Reach up!', 'Bigfoot braces against a tree and reaches down to Mary.'],
     ['Ranger Mary', 'I’ve got your hand. Don’t let go!', 'Their hands clasp above the rushing water.'],
     ['Bigfoot', 'I’ve got you too. The ground’s solid here.', 'Bigfoot pulls Mary clear of the flood and onto a grassy ledge.'],
-    ['Ranger Mary', 'I went under. I thought I was gone. I’m Mary. Thank you for pulling me out.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
+    ['Ranger Mary', 'I went under. You saved me. I’m Mary.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
   ],
   tracks: [
     ['Ranger Mary', 'The whole bridge is gone. We’ll take the ridge trail.', 'In the morning, Mary and Bigfoot look back at the missing bridge span.'],
-    ['Bigfoot', 'Those are Little Foot’s tracks. My family was across the creek when the storm hit.', 'Bigfoot points out small tracks and a bent fern above the flood line.'],
-    ['Ranger Mary', 'You brought me back to dry ground. I’ll help you find your family.', 'Mary and Pip stand beside Bigfoot as the rain clears.'],
-    ['Bigfoot', 'Look, another bent fern. Little Foot wants us to follow.', 'The three friends follow the higher forest trail into dawn.']
+    ['Bigfoot', 'Little Foot’s tracks! My family was across the creek.', 'Bigfoot points out small tracks and a bent fern above the flood line.'],
+    ['Ranger Mary', 'You saved me. I’ll help you find your family.', 'Mary and Pip stand beside Bigfoot as the rain clears.'],
+    ['Bigfoot', 'Another bent fern. Little Foot wants us to follow.', 'The three friends follow the higher forest trail into dawn.']
   ]
 };
 
@@ -508,8 +508,13 @@ function renderFloodPage(page) {
     const bubble = document.createElement('figcaption');
     const label = document.createElement('strong');
     art.className = 'flood-panel-art';
-    art.style.backgroundImage = `url('assets/prologue-${page}.webp')`;
-    art.style.backgroundPosition = `${index % 2 * 100}% ${Math.floor(index / 2) * 100}%`;
+    if (page === 'rescue' && index === 2) {
+      art.style.backgroundImage = "url('assets/prologue-rescue-panel-7.webp')";
+      art.classList.add('single-panel');
+    } else {
+      art.style.backgroundImage = `url('assets/prologue-${page}.webp')`;
+      art.style.backgroundPosition = `${index % 2 * 100}% ${Math.floor(index / 2) * 100}%`;
+    }
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', description);
     label.textContent = name;
@@ -553,8 +558,19 @@ function renderConversation() {
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
     : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
-  $('conversation-title').textContent = transition ? `Level ${location + 1} · ${parks[location].name}` :
+  const title = $('conversation-title');
+  title.textContent = transition ? `Level ${location + 1} · ${parks[location].name}` :
     cover || comic ? line : speaker ? speakers[speaker] : 'Home at Last';
+  if (cover) {
+    const wordmark = document.createElement('span');
+    const subtitle = document.createElement('span');
+    wordmark.textContent = 'Bigfoot';
+    subtitle.textContent = 'Off the Trail';
+    title.replaceChildren(wordmark, subtitle);
+    title.setAttribute('aria-label', line);
+  } else {
+    title.removeAttribute('aria-label');
+  }
   $('conversation-line').textContent = cover ? 'Prologue · Shenandoah' : comic ? '' : line;
   const portrait = $('conversation-portrait');
   const listener = $('conversation-listener');
