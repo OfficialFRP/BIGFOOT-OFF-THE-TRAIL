@@ -328,16 +328,12 @@ const cryptidDetails = {
 
 const waterCharacters = new Set(['nessie', 'siren', 'kraken']);
 
-function characterArt(character) {
-  return `assets/${character}${waterCharacters.has(character) ? '-in-water' : ''}.webp`;
-}
-
 let cryptidIndex = 0;
 function showCryptid(index) {
   cryptidIndex = (index + cryptids.length) % cryptids.length;
   const [asset, name, description, source] = cryptids[cryptidIndex];
   const [history, role] = cryptidDetails[asset];
-  $('cryptid-detail-image').src = characterArt(asset);
+  $('cryptid-detail-image').src = `assets/${asset}.webp`;
   $('cryptid-detail-title').textContent = name;
   $('cryptid-detail-summary').textContent = description;
   $('cryptid-detail-history').textContent = history;
@@ -400,7 +396,7 @@ function showGuide(bonus, storyBoard = false) {
     const title = document.createElement('strong');
     const info = document.createElement('p');
     card.className = 'collection-card skin-card';
-    image.src = characterArt(asset);
+    image.src = `assets/${asset}.webp`;
     image.alt = '';
     image.loading = 'lazy';
     title.textContent = name;
@@ -500,7 +496,11 @@ function conversationPartner(speaker, chapter) {
 function conversationSprite(character, pose, listening = false) {
   const asset = character === 'bigfoot' ? playerSkin().id : character;
   if (asset !== character) return `assets/${asset}.webp`;
-  if (listening && character === 'bigfoot') return 'assets/bigfoot-listen-close.webp';
+  if (character === 'bigfoot') {
+    const expression = listening || pose === 'listen-close' ? 'listen' : pose === 'hopeful' ? 'open' :
+      pose === 'relieved' ? 'relief' : pose === 'concern' || pose === 'worried' ? 'concern' : 'talk';
+    return `assets/bigfoot-eyeline-${expression}.webp`;
+  }
   if (listening && (character === 'ranger' || character === 'chupacabra')) return `assets/${character}-look-up.webp`;
   if (listening && character === 'mothman') return 'assets/mothman-watchful.webp';
   if (listening && character === 'wendigo') return 'assets/wendigo-folded.webp';
@@ -529,7 +529,10 @@ function renderFloodPage(page) {
     art.setAttribute('aria-label', description);
     label.textContent = name;
     bubble.append(label, line);
-    panel.append(art, bubble);
+    const panelNumber = document.createElement('span');
+    panelNumber.className = 'comic-panel-number';
+    panelNumber.textContent = `${Object.keys(floodPages).indexOf(page) * 4 + index + 1} / 12`;
+    panel.append(art, panelNumber, bubble);
     return panel;
   });
   $('flood-panels').replaceChildren(...panels);
@@ -593,9 +596,7 @@ function renderConversation() {
     art.removeAttribute('role');
     art.removeAttribute('aria-label');
   }
-  $('conversation-progress').textContent = chapter === undefined
-    ? `${scenePosition + 1} / ${sceneLines.length}`
-    : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
+  $('conversation-progress').textContent = `Panel ${scenePosition + 1} / ${sceneLines.length}`;
   const title = $('conversation-title');
   title.textContent = transition ? `Level ${location + 1} · ${parks[location].name}` :
     cover || comic ? line : speaker ? speakers[speaker] : 'Home at Last';
@@ -918,7 +919,7 @@ const aidLines = {
 function renderAid() {
   const ally = level.allies[(revealLimit - revealsLeft) % level.allies.length];
   const portrait = $('aid-portrait');
-  const path = characterArt(ally === 'bigfoot' ? playerSkin().id : ally);
+  const path = `assets/${ally === 'bigfoot' ? playerSkin().id : ally}.webp`;
   if (portrait.getAttribute('src') !== path) portrait.src = path;
   $('aid-speaker').textContent = speakers[ally];
   $('aid-line').textContent = revealsLeft ? aidLines[ally] : 'You’ve used all three safe reveals.';
