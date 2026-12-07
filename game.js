@@ -218,7 +218,7 @@ const scenes = [
       ['bigfoot', 'Can you fly in all this fog?', 'listen-close'],
       ['mothman', 'I can hear the creek below me. Follow my voice and we’ll both find the bank.', 'gesture'],
       ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'creek-guide'],
-      ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful'],
+      ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'creek-relief'],
       ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'field-radio']
     ]
   },
@@ -329,11 +329,15 @@ const cryptidDetails = {
 const waterCharacters = new Set(['nessie', 'siren', 'kraken']);
 
 let cryptidIndex = 0;
+function guidePortrait(asset) {
+  return `assets/${asset === 'nessie' ? 'nessie-coast-portrait' : asset}.webp`;
+}
+
 function showCryptid(index) {
   cryptidIndex = (index + cryptids.length) % cryptids.length;
   const [asset, name, description, source] = cryptids[cryptidIndex];
   const [history, role] = cryptidDetails[asset];
-  $('cryptid-detail-image').src = `assets/${asset}.webp`;
+  $('cryptid-detail-image').src = guidePortrait(asset);
   $('cryptid-detail-title').textContent = name;
   $('cryptid-detail-summary').textContent = description;
   $('cryptid-detail-history').textContent = history;
@@ -396,7 +400,7 @@ function showGuide(bonus, storyBoard = false) {
     const title = document.createElement('strong');
     const info = document.createElement('p');
     card.className = 'collection-card skin-card';
-    image.src = `assets/${asset}.webp`;
+    image.src = guidePortrait(asset);
     image.alt = '';
     image.loading = 'lazy';
     title.textContent = name;
@@ -493,10 +497,15 @@ function conversationPartner(speaker, chapter) {
   return parks[Math.max(0, chapter)].allies.find(ally => ally !== 'bigfoot') || 'ranger';
 }
 
-function conversationSprite(character, pose, listening = false) {
+function conversationSprite(character, pose, listening = false, facing = null) {
   const asset = character === 'bigfoot' ? playerSkin().id : character;
   if (asset !== character) return `assets/${asset}.webp`;
   if (character === 'bigfoot') {
+    if (waterCharacters.has(facing)) return `assets/bigfoot-shore-${listening ? 'listen' : 'speak'}.webp`;
+    if (facing === 'mothman') {
+      const creekPose = listening ? 'listen' : pose === 'creek-relief' ? 'relief' : 'ask';
+      return `assets/bigfoot-creek-${creekPose}.webp`;
+    }
     const expression = listening || pose === 'listen-close' ? 'listen' : pose === 'hopeful' ? 'open' :
       pose === 'relieved' ? 'relief' : pose === 'concern' || pose === 'worried' ? 'concern' : 'talk';
     return `assets/bigfoot-eyeline-${expression}.webp`;
@@ -583,10 +592,13 @@ function renderConversation() {
   if (touch.parentElement !== touchSurface) touchSurface.append(touch);
   if (comic) renderFloodPage(pose);
   scene.classList.toggle('park-transition', transition);
-  const partner = spoken ? conversationPartner(speaker, location) : undefined;
+  const partner = spoken
+    ? pose === 'creek-relief' ? 'mothman' : conversationPartner(speaker, location)
+    : undefined;
   const ocean = parkIndex === 4 && spoken;
   const swimmer = ocean ? waterCharacters.has(speaker) ? speaker : waterCharacters.has(partner) ? partner : 'nessie' : null;
   scene.classList.toggle('ocean-conversation', ocean);
+  scene.classList.remove('creek-conversation');
   art.style.backgroundImage = cover ? "url('assets/prologue-cover.webp')" :
     speaker && !comic ? `url('assets/park-${ocean ? `4-${swimmer}` : parkIndex}.webp')` : '';
   if (cover) {
@@ -628,6 +640,7 @@ function renderConversation() {
     scene.dataset.speakerSide = left ? 'left' : 'right';
     const listenerCharacter = ocean && waterCharacters.has(speaker) && waterCharacters.has(partner)
       ? 'bigfoot' : partner;
+    scene.classList.toggle('creek-conversation', parkIndex === 2 && (speaker === 'mothman' || partner === 'mothman'));
     portrait.hidden = ocean && waterCharacters.has(speaker);
     listener.hidden = ocean && waterCharacters.has(listenerCharacter);
     portrait.dataset.character = speaker;
@@ -635,8 +648,8 @@ function renderConversation() {
     portrait.alt = speakers[speaker];
     listener.alt = speakers[listenerCharacter];
     const stance = pose || (speaker === 'wendigo' && scenePosition % 2 ? 'guide' : undefined);
-    if (!portrait.hidden) portrait.src = conversationSprite(speaker, stance);
-    if (!listener.hidden) listener.src = conversationSprite(listenerCharacter, undefined, true);
+    if (!portrait.hidden) portrait.src = conversationSprite(speaker, stance, false, swimmer || listenerCharacter);
+    if (!listener.hidden) listener.src = conversationSprite(listenerCharacter, undefined, true, swimmer || speaker);
   } else if (!speaker && !finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }

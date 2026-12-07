@@ -409,7 +409,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   background:url('assets/menu-leaf-cast.webp') center/cover;
   filter:blur(18px);opacity:.58;
 }
-.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c19154d,transparent 48%);z-index:-1}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0c1915b0,transparent 39%);z-index:-1}
 .menu-copy{width:min(390px,100%);min-width:0;text-shadow:0 2px 6px #091612}
 #menu-options button{
   color:#fff4da;background:#13271e9c;border-color:#d4c18b95;
@@ -429,8 +429,8 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   transform:rotate(45deg);
 }
 @media(max-width:680px){
-  .hero{align-items:flex-end}
-  .hero::before{background:linear-gradient(0deg,#0c1915c4,transparent 58%)}
+  .hero{align-items:flex-start}
+  .hero::before{background:linear-gradient(180deg,#0c1915c4,transparent 49%)}
 }
 @media(max-width:680px), (orientation:landscape) and (max-height:520px){
   .aid-dialogue::before{top:calc(50% - 4px);left:-5px;transform:rotate(-45deg)}
@@ -579,7 +579,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   .hero::after{background-image:url('assets/menu-leaf-cast-portrait.webp')}
 }
 @media(max-height:520px){
-  body:has(#menu:not([hidden])) .hero{min-height:0;padding:8px 18px;align-items:flex-end}
+  body:has(#menu:not([hidden])) .hero{min-height:0;padding:8px 18px;align-items:flex-start}
   .hero h1{font-size:clamp(1.45rem,5vw,2.3rem);margin:4px 0}
   .hero h1 span{margin-top:2px}
   .menu-copy p{display:none}
@@ -589,7 +589,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 #conversation .comic-cast img[data-character="bigfoot"]{width:61%}
 #conversation .ocean-conversation .comic-cast img[data-character="bigfoot"]{width:100%}
 @media(min-width:681px){
-  .hero{align-items:flex-end;padding-block:clamp(8px,3dvh,24px)}
+  .hero{align-items:flex-start;padding-block:clamp(8px,3dvh,24px)}
   .menu-copy{width:min(1120px,100%);margin-inline:auto}
   #menu-options{display:grid;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr))}
   .menu-copy > p{margin:6px 0}
@@ -597,4 +597,43 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 
 @media (orientation:portrait) and (max-width:680px){
   .menu-copy > p:not(.eyebrow){display:none}
+}
+
+.hero .menu-copy{position:relative}
+@media(min-width:850px){
+  .menu-copy{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:0 20px;align-items:center}
+  .menu-copy > *{grid-column:1}
+  #menu-options{grid-column:2;grid-row:1 / span 3}
+  .menu-art{top:65px}
+}
+@media(orientation:portrait) and (max-width:680px){
+  .hero{padding-top:10px}
+  .menu-art{top:min(183px,32%);bottom:0}
+  .menu-art img{object-position:center bottom}
+  #menu-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #menu-options button{font-size:clamp(.67rem,3.2vw,.86rem);padding:4px;min-height:40px}
+  .hero h1{margin:3px 0 7px}
+}
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{
+  border-radius:50% / 43%;text-align:center;padding:9px 19px 10px;
+  max-width:min(59%,345px);
+}
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy p{
+  text-wrap:pretty;overflow-wrap:anywhere;
+}
+#conversation .conversation-scene[data-speaker-side="left"] .conversation-copy::before{left:31%}
+#conversation .conversation-scene[data-speaker-side="right"] .conversation-copy::before{right:31%}
+#flood-panels figcaption{border-radius:47% 49% 46% 50% / 41% 44% 39% 43%;text-align:center;padding:6px 12px}
+.aid-dialogue{border-radius:48% 50% 47% 44% / 36% 41% 34% 39%;padding-inline:10px}
+#conversation .creek-conversation .comic-cast{left:4%;right:4%}
+#conversation .creek-conversation .comic-cast img[data-character="mothman"]{width:51%}
+#conversation .creek-conversation .comic-cast img[data-character="bigfoot"]{width:49%}
+#conversation .ocean-conversation .comic-cast{
+  inset:20% auto max(3%,calc((100% - min(100vw - 16px,760px) * .5) / 2)) 4%;
+  width:41%;
+}
+#conversation .ocean-conversation .comic-cast img[data-character="bigfoot"]{width:100%;max-width:none;height:100%}
+@media(max-height:390px){
+  #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{padding:6px 15px}
+  #flood-panels figcaption{padding:4px 7px}
 }
