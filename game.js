@@ -394,10 +394,7 @@ function showGuide(bonus, storyBoard = false) {
     storyBoard ? illustratedPartners[index] : `park-${index}`, park.name, storyBoard ? park.title : parkNotes[park.name].description,
     storyBoard ? null : parkNotes[park.name].source
   ]) : cryptids;
-  const detail = $('guide-park-detail');
-  detail.hidden = !bonus;
-  detail.replaceChildren();
-  const cards = entries.map(([asset, name, description, source], index) => {
+  $('guide-cards').replaceChildren(...entries.map(([asset, name, description, source], index) => {
     const card = document.createElement('article');
     const image = document.createElement('img');
     const title = document.createElement('strong');
@@ -448,25 +445,7 @@ function showGuide(bonus, storyBoard = false) {
       card.append(button);
     }
     return card;
-  });
-  if (bonus) {
-    const tabs = cards.map((card, index) => {
-      const tab = document.createElement('button');
-      tab.className = 'guide-park-tab';
-      tab.append(card.querySelector('img').cloneNode(), card.querySelector('strong').cloneNode(true));
-      tab.setAttribute('aria-pressed', String(index === 0));
-      tab.setAttribute('aria-controls', detail.id);
-      tab.onclick = () => {
-        for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
-        detail.replaceChildren(card);
-      };
-      return tab;
-    });
-    $('guide-cards').replaceChildren(...tabs);
-    detail.replaceChildren(cards[0]);
-  } else {
-    $('guide-cards').replaceChildren(...cards);
-  }
+  }));
   window.scrollTo(0, 0);
 }
 
@@ -1338,7 +1317,7 @@ const optionSelectors = {
   'menu-options': 'button',
   parks: 'button',
   journal: '#skins button',
-  'field-guide': '#bonus-tabs:not([hidden]) button:not([hidden]), #guide-cards a, #guide-cards button, #guide-park-detail :is(a,button)',
+  'field-guide': '#bonus-tabs:not([hidden]) button:not([hidden]), #guide-cards a, #guide-cards button',
   slots: 'form button',
   'result-options': 'button:not([hidden])'
 };
@@ -1509,14 +1488,5 @@ for (const id of ['conversation-portrait', 'conversation-listener']) {
   $(id).addEventListener('load', positionSpeechBubble);
 }
 new ResizeObserver(positionSpeechBubble).observe($('conversation-scene'));
-
-const menuCopy = document.querySelector('.menu-copy');
-const menuHero = menuCopy.closest('.hero');
-new ResizeObserver(() => {
-  if (!menuCopy.offsetHeight) return;
-  const frame = menuHero.getBoundingClientRect();
-  const controls = menuCopy.getBoundingClientRect();
-  menuHero.style.setProperty('--menu-art-top', `${controls.bottom - frame.top + 6}px`);
-}).observe(menuCopy);
 
 openCredits();
