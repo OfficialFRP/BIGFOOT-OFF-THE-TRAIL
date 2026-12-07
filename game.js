@@ -684,6 +684,7 @@ function paintConversation(frame, portraitReady, listenerReady) {
   const cast = $('comic-cast');
   cast.hidden = !spoken;
   finale.hidden = Boolean(speaker);
+  scene.classList.toggle('story-home', !speaker);
   scene.dataset.speakerSide = 'caption';
   scene.dataset.speaker = spoken ? speaker : '';
   scene.style.removeProperty('--speech-bottom');
@@ -842,10 +843,15 @@ let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, reve
 const revealLimit = 3;
 const trapLimit = 3;
 let startedAt = null;
+let pausedAt = null;
 let clockInterval;
 
+function elapsedSeconds() {
+  return startedAt === null ? 0 : ((pausedAt ?? performance.now()) - startedAt) / 1000;
+}
+
 function updateClock() {
-  const seconds = startedAt === null ? 0 : Math.floor((performance.now() - startedAt) / 1000);
+  const seconds = Math.floor(elapsedSeconds());
   const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
   const remainder = String(seconds % 60).padStart(2, '0');
   const value = `${minutes}:${remainder}`;
@@ -858,7 +864,28 @@ function stopClock() {
   clearInterval(clockInterval);
   const value = updateClock();
   startedAt = null;
+  pausedAt = null;
+  if ($('round-paused').open) $('round-paused').close();
   return value;
+}
+
+function togglePause() {
+  const pause = $('round-paused');
+  if (pause.open) {
+    if (startedAt !== null) {
+      startedAt += performance.now() - pausedAt;
+      clockInterval = setInterval(updateClock, 250);
+    }
+    pausedAt = null;
+    pause.close();
+    updateClock();
+    $('pause-round').focus({ preventScroll: true });
+  } else if (!$('game').hidden && !ended && !document.querySelector('dialog[open]')) {
+    pausedAt = performance.now();
+    clearInterval(clockInterval);
+    updateClock();
+    pause.showModal();
+  }
 }
 
 function selection(nextMode) {
@@ -997,6 +1024,7 @@ function renderAid() {
 function render() {
   updatePath();
   const started = tiles[start].open;
+  $('pause-round').disabled = ended;
   const captured = ended && hits >= trapLimit;
   $('board').classList.toggle('playing', started);
   $('flag').disabled = !started || ended;
@@ -1045,7 +1073,7 @@ let chapterIntroPending = false;
 
 function act(index, mark = marking) {
   const tile = tiles[index];
-  if ($('conversation').open || ended || tile.open || tile.blocked) return;
+  if (pausedAt !== null || $('conversation').open || ended || tile.open || tile.blocked) return;
   if (!tiles[start].open) {
     if (index !== start || mark) return;
     if (chapterIntroPending) {
@@ -1092,7 +1120,7 @@ function checkResult() {
 
 function finish(won, shortcut = false) {
   ended = true;
-  const seconds = startedAt === null ? 0 : (performance.now() - startedAt) / 1000;
+  const seconds = elapsedSeconds();
   const elapsed = stopClock();
   woodlandAudio.effect(won ? 'win' : 'captured');
   $('status').textContent = won ? 'Board cleared.' : 'Captured. Hidden traps are now visible.';
@@ -1136,6 +1164,7 @@ function finish(won, shortcut = false) {
     art.append(image);
   }
   $('result').classList.toggle('finale', finale);
+  $('result').classList.remove('home-at-last');
   $('result').classList.toggle('captured', !won);
   $('review-board').hidden = won;
   $('parks-back').hidden = finale;
@@ -1152,6 +1181,7 @@ function finish(won, shortcut = false) {
     if (finale) {
       showConversation(scenes[stage].departure, () => {
         art.hidden = false;
+        $('result').classList.add('home-at-last');
         $('result-title').textContent = 'Home at Last';
         $('result-text').textContent = level.end;
         $('again').onclick = () => {
@@ -1423,6 +1453,12 @@ const directions = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey ||
     event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (event.key.toLowerCase() === 'p' && !$('game').hidden && !event.repeat) {
+    event.preventDefault();
+    togglePause();
+    return;
+  }
+  if ($('round-paused').open) return;
   if (event.key in directions && navigate(directions[event.key], event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
     event.preventDefault();
     return;
@@ -1482,8 +1518,14 @@ $('conversation').addEventListener('cancel', event => {
 });
 $('boots').onclick = () => setMark(false);
 $('flag').onclick = () => setMark(true);
+$('pause-round').onclick = togglePause;
+$('resume-round').onclick = togglePause;
+$('round-paused').addEventListener('cancel', event => {
+  event.preventDefault();
+  togglePause();
+});
 $('aid').onclick = () => {
-  if (ended || revealsLeft === 0 || !tiles[start].open) return;
+  if (pausedAt !== null || ended || revealsLeft === 0 || !tiles[start].open) return;
   const safe = tile => !tile.blocked && !tile.danger && !tile.open;
   const tile = tiles.find(tile => safe(tile) && !tile.marked) ?? tiles.find(safe);
   if (!tile) return;

@@ -38,6 +38,7 @@
 <strong id="hazards">Traps left 0</strong>
 <span id="meter">Triggered 0 / 3</span>
 <time id="round-time" aria-label="Elapsed time">00:00</time>
+<button id="pause-round" title="Pause (P)" aria-haspopup="dialog" aria-controls="round-paused">Pause</button>
 </div>
 <div class="toolbar"><button id="boots" aria-pressed="true">Reveal</button><button id="flag" aria-pressed="false">Mark</button><button id="retry" title="Restart (R)">Restart</button><button id="game-back">Back</button><button id="talk">Talk</button></div>
 <p id="status" role="status"></p>
@@ -111,6 +112,10 @@
 <div class="dialogue-controls">
 <div class="dialogue-actions"><button id="conversation-skip">Skip dialogue</button><button id="conversation-home">Main Menu</button></div>
 </div>
+</dialog>
+<dialog id="round-paused" aria-labelledby="pause-title">
+<h2 id="pause-title">Game paused</h2>
+<button id="resume-round" class="primary" autofocus>Resume</button>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
 <button id="result-x" class="close-window" aria-label="Close results">×</button>
