@@ -178,7 +178,7 @@ const scenes = [
     arrival: [
       ['ranger', 'Base, the bridge is gone. Keep the trail closed. We’re following tracks on the ridge.', 'field-radio'],
       ['bigfoot', 'Little Foot’s tracks are still fresh. They must have found higher ground.', 'concern'],
-      ['ranger', 'I’ll keep an eye out for tracks and have Pip scan the area from the trees.', 'comic-listen'],
+      ['ranger', 'I’ll keep an eye out for tracks and have Pip scan the area from the trees.', 'look-up'],
       ['bigfoot', 'Another bent fern. Little Foot only leaves those where the trail splits.', 'hopeful'],
       ['bigfoot', 'It points south. Pip has spotted another one!', 'hopeful']
     ],
@@ -186,15 +186,15 @@ const scenes = [
       ['ranger', 'Pip tucked a fern tip into her nest once. I think she knows just how clever your cub is.'],
       ['bigfoot', 'Little Foot will want to thank her. Does Pip like acorns?'],
       ['bigfoot', 'Two bent ferns and a trail of muddy toes. Little Foot knew I’d come looking.', 'hopeful'],
-      ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'field-radio'],
+      ['ranger', 'The smaller tracks are still fresh. We’ll pick up the search at the next trailhead.', 'look-up'],
       ['bigfoot', 'If my family reaches the old meeting grove, they’ll wait there as long as they can.', 'concern']
     ]
   },
   {
     arrival: [
-      ['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?'],
+      ['chupacabra', 'You leave suspicious footprints everywhere. Has anyone ever offered you shoes?', 'look-up'],
       ['bigfoot', 'Once. They offered me the boxes. Did another set of feet like mine come through?', 'concern'],
-      ['chupacabra', 'Half your size, twice your speed! Your cub told me to send you to my friend with wings.'],
+      ['chupacabra', 'Half your size, twice your speed! Your cub told me to send you to my friend with wings.', 'look-up'],
       ['chupacabra', 'I saw your family catch up with your cub on the ridge. They’re looking for the old meeting grove.'],
       ['bigfoot', 'Show me which way. I’ll help you erase the tracks as we go.', 'resolve']
     ],
@@ -210,30 +210,30 @@ const scenes = [
     arrival: [
       ['bigfoot', 'The suspicious footprints stop at the creek. Can you see across?', 'concern'],
       ['mothman', 'I flew the creek twice. The little one crossed before the water rose.', 'watch'],
-      ['mothman', 'The whole family made it. Little Foot stuck close to Mom when the creek got loud.', 'guide'],
+      ['mothman', 'The whole family made it. Little Foot stuck close to Mom when the creek got loud.', 'watchful'],
       ['bigfoot', 'I can’t follow those prints underwater. I need another way.', 'concern'],
-      ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.', 'guide']
+      ['mothman', 'Two flashes means the bank is clear. Three means I blinked by mistake.', 'creek-guide']
     ],
     departure: [
-      ['bigfoot', 'Can you fly in all this fog?'],
+      ['bigfoot', 'Can you fly in all this fog?', 'listen-close'],
       ['mothman', 'I can hear the creek below me. Follow my voice and we’ll both find the bank.', 'gesture'],
-      ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'guide'],
+      ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'creek-guide'],
       ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful'],
       ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'field-radio']
     ]
   },
   {
     arrival: [
-      ['wendigo', 'Stay on the boards. The ground can look solid even when there’s hot water underneath.', 'watch'],
+      ['wendigo', 'Stay on the boards. The ground can look solid even when there’s hot water underneath.', 'folded'],
       ['bigfoot', 'I can barely see my toes. How did Little Foot find the way?', 'concern'],
-      ['wendigo', 'I walked beside your cub. Give me your hand and wait for the steam to thin.', 'guide'],
+      ['wendigo', 'I walked beside your cub. Give me your hand and wait for the steam to thin.', 'trail-guide'],
       ['wendigo', 'Your family crossed one plank at a time. Little Foot counted out loud so nobody fell behind.', 'guide'],
       ['bigfoot', 'Lead on. If I grab your hand, pretend it was for balance.', 'hopeful']
     ],
     departure: [
       ['bigfoot', 'Did Little Foot get scared when the steam hid the trail?'],
       ['wendigo', 'We counted our steps together. By ten, your cub was laughing.'],
-      ['wendigo', 'The boardwalk is clear. At the coast, call for Nessie. Little Foot asked her to wait for you.', 'guide'],
+      ['wendigo', 'The boardwalk is clear. At the coast, call for Nessie. Little Foot asked her to wait for you.', 'trail-guide'],
       ['ranger', 'Base, both sets of prints are headed toward the coast. Get those boats out of the shallows.', 'field-radio'],
       ['bigfoot', 'Thanks, Mary. Little Foot hates the sound of boat motors.', 'hopeful']
     ]
@@ -500,6 +500,10 @@ function conversationPartner(speaker, chapter) {
 function conversationSprite(character, pose, listening = false) {
   const asset = character === 'bigfoot' ? playerSkin().id : character;
   if (asset !== character) return `assets/${asset}.webp`;
+  if (listening && character === 'bigfoot') return 'assets/bigfoot-listen-close.webp';
+  if (listening && (character === 'ranger' || character === 'chupacabra')) return `assets/${character}-look-up.webp`;
+  if (listening && character === 'mothman') return 'assets/mothman-watchful.webp';
+  if (listening && character === 'wendigo') return 'assets/wendigo-folded.webp';
   if (listening && comicListening.has(character)) return `assets/${character}-comic-listen.webp`;
   if (comicSpeaking.has(character) && (!pose || pose === 'gesture')) return `assets/${character}-comic-speak.webp`;
   if (character === 'nessie') return 'assets/nessie-dialogue.webp';
@@ -531,6 +535,31 @@ function renderFloodPage(page) {
   $('flood-panels').replaceChildren(...panels);
 }
 
+function positionSpeechBubble() {
+  const scene = $('conversation-scene');
+  const speaker = $('conversation-portrait');
+  if (!scene.dataset.speaker || speaker.hidden || !speaker.complete || !speaker.naturalWidth) return;
+  const frame = scene.getBoundingClientRect();
+  const portrait = speaker.getBoundingClientRect();
+  if (!frame.height || !portrait.height) return;
+  const bubble = $('conversation-title').parentElement;
+  const spriteHeight = Math.min(portrait.height, portrait.width * speaker.naturalHeight / speaker.naturalWidth);
+  let face = portrait.bottom - frame.top - spriteHeight * .87;
+  const listener = $('conversation-listener');
+  if (!listener.hidden && listener.naturalWidth) {
+    const other = listener.getBoundingClientRect();
+    const bubbleRect = bubble.getBoundingClientRect();
+    const otherWidth = Math.min(other.width, other.height * listener.naturalWidth / listener.naturalHeight);
+    const center = (other.left + other.right) / 2;
+    if (bubbleRect.left < center + otherWidth * .32 && bubbleRect.right > center - otherWidth * .32) {
+      const otherHeight = Math.min(other.height, other.width * listener.naturalHeight / listener.naturalWidth);
+      face = Math.min(face, other.bottom - frame.top - otherHeight * .88);
+    }
+  }
+  const bubbleEdge = Math.max(bubble.offsetHeight + 7, face - 7);
+  scene.style.setProperty('--speech-bottom', `${Math.max(10, frame.height - bubbleEdge)}px`);
+}
+
 function renderConversation() {
   const [speaker, line, pose, chapter] = sceneLines[scenePosition];
   const location = chapter ?? scenePark;
@@ -553,9 +582,10 @@ function renderConversation() {
   scene.classList.toggle('park-transition', transition);
   const partner = spoken ? conversationPartner(speaker, location) : undefined;
   const ocean = parkIndex === 4 && spoken;
+  const swimmer = ocean ? waterCharacters.has(speaker) ? speaker : waterCharacters.has(partner) ? partner : 'nessie' : null;
   scene.classList.toggle('ocean-conversation', ocean);
   art.style.backgroundImage = cover ? "url('assets/prologue-cover.webp')" :
-    speaker && !comic ? `url('assets/park-${ocean ? '4-water-cast' : parkIndex}.webp')` : '';
+    speaker && !comic ? `url('assets/park-${ocean ? `4-${swimmer}` : parkIndex}.webp')` : '';
   if (cover) {
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', 'Bigfoot and Ranger Mary look out over a storm-swollen creek and broken bridge.');
@@ -579,7 +609,9 @@ function renderConversation() {
   } else {
     title.removeAttribute('aria-label');
   }
-  $('conversation-line').textContent = cover ? 'Prologue · Shenandoah' : comic ? '' : line;
+  $('conversation-line').textContent = cover ? 'Prologue · Shenandoah' : comic || transition ? '' : line;
+  if (transition) title.setAttribute('aria-description', line);
+  else title.removeAttribute('aria-description');
   const portrait = $('conversation-portrait');
   const listener = $('conversation-listener');
   const finale = $('story-finale');
@@ -587,8 +619,10 @@ function renderConversation() {
   cast.hidden = !spoken;
   finale.hidden = Boolean(speaker);
   scene.dataset.speakerSide = 'caption';
+  scene.dataset.speaker = spoken ? speaker : '';
+  scene.style.removeProperty('--speech-bottom');
   if (spoken) {
-    const left = ocean ? speaker === 'bigfoot' || speaker === 'nessie' :
+    const left = ocean ? !waterCharacters.has(speaker) :
       partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
     scene.dataset.speakerSide = left ? 'left' : 'right';
     const listenerCharacter = ocean && waterCharacters.has(speaker) && waterCharacters.has(partner)
@@ -612,6 +646,7 @@ function renderConversation() {
   $('dialogue-next').setAttribute('aria-label', nextLabel);
   $('dialogue-next').title = nextLabel;
   touch.setAttribute('aria-label', nextLabel);
+  positionSpeechBubble();
 }
 
 function closeConversation() {
@@ -1135,7 +1170,7 @@ function launch(index, arrival = true) {
   if ($('selection').open) $('selection').close();
   $('menu').hidden = true;
   $('game').hidden = false;
-  const landscape = index === 4 ? 'park-4-water-cast' : `park-${index}`;
+  const landscape = `park-${index}`;
   document.body.style.setProperty('--park-background', `url('assets/${landscape}.webp')`);
   $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/${landscape}.webp')`;
   $('chapter').textContent = mode === 'story' ? `CHAPTER ${index + 1} / ${parks.length}` : 'FREE PLAY';
@@ -1431,5 +1466,10 @@ const boardLayout = new ResizeObserver(() => {
 });
 boardLayout.observe(boardSpace);
 boardLayout.observe($('board'));
+
+for (const id of ['conversation-portrait', 'conversation-listener']) {
+  $(id).addEventListener('load', positionSpeechBubble);
+}
+new ResizeObserver(positionSpeechBubble).observe($('conversation-scene'));
 
 openCredits();

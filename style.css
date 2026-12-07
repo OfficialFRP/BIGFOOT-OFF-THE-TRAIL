@@ -393,12 +393,21 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 .dialogue-arrows #dialogue-next{background:var(--gold);color:#172119}
 
 .hero{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);
-  align-items:center;gap:clamp(12px,2vw,28px);min-height:0;padding:clamp(12px,2.5vw,34px);
-  background:#192f24;
+  display:flex;position:relative;isolation:isolate;width:100%;align-items:center;
+  padding:clamp(15px,5vw,72px);border:0;border-radius:0;background:#192f24;
 }
-.menu-art{grid-column:2;grid-row:1;display:block;width:100%;height:auto;border-radius:10px}
-.menu-copy{grid-column:1;grid-row:1;min-width:0}
+body:has(#menu:not([hidden])){min-height:100dvh;display:flex;flex-direction:column}
+body:has(#menu:not([hidden])) main{width:100%;max-width:none;flex:1;display:flex;margin:0;padding:0}
+#menu{width:100%;display:flex}
+.menu-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c1915dc,transparent 68%);z-index:-1}
+.menu-copy{width:min(390px,100%);min-width:0;text-shadow:0 2px 6px #091612}
+#menu-options button{
+  color:#fff4da;background:#13271e9c;border-color:#d4c18b95;
+  box-shadow:0 2px 7px #0815106a;
+}
+#menu-options button:hover,#menu-options button:focus-visible{background:#293f30da}
+#menu-options .primary{color:#fff4ce;background:#735222ad}
 .hero h1{font-size:clamp(2rem,5vw,4.5rem)}
 #credit-overlook{object-fit:contain}
 .aid-dialogue{
@@ -411,9 +420,9 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   transform:rotate(45deg);
 }
 @media(max-width:680px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:10px}
-  .menu-art{grid-column:1;grid-row:1}
-  .menu-copy{grid-column:1;grid-row:2}
+  .hero{align-items:flex-end}
+  .menu-art{object-position:61% center}
+  .hero::before{background:linear-gradient(0deg,#0c1915e8,transparent 74%)}
 }
 @media(max-width:680px), (orientation:landscape) and (max-height:520px){
   .aid-dialogue::before{top:calc(50% - 4px);left:-5px;transform:rotate(-45deg)}
@@ -422,11 +431,17 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #bonus-tabs{margin-bottom:18px}
 
 #conversation .park-transition .conversation-copy{
-  top:auto;bottom:12px;left:50%;transform:translateX(-50%);text-align:center;
-  width:max-content;max-width:80%;background:#10211bdd;color:var(--paper);
-  border-color:#c9ab71;border-radius:12px;
+  top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
+  width:max-content;max-width:78%;background:none;border:0;box-shadow:none;
 }
-#conversation .park-transition h2{color:#fff1c8;font-size:clamp(1rem,4vw,2rem)}
+#conversation .park-transition :is(.scene-progress,#conversation-line){display:none}
+#conversation .park-transition h2{
+  color:#ffe8a4;text-transform:uppercase;
+  font:italic 1000 clamp(1.25rem,4.8vw,3.4rem)/.98 Impact,"Arial Black",system-ui,sans-serif;
+  letter-spacing:.018em;transform:skew(-6deg);
+  -webkit-text-stroke:.045em #152921;paint-order:stroke fill;
+  text-shadow:.08em .1em 0 #18291f,0 5px 18px #081a14;
+}
 #conversation .flood-cover{
   --cover-image-height:min(calc(min(760px,100vw - 16px) * .667),calc(var(--comic-window-height) - 49px));
 }
@@ -503,19 +518,41 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   @keyframes park-reveal{from{opacity:0}to{opacity:1}}
 }
 
-#conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,30vw,255px)}
-#conversation .comic-cast img[data-character="chupacabra"]{height:min(65%,18vw,153px)}
+#conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,43vw,365px);width:53%}
+#conversation .comic-cast img[data-character="mothman"]{height:min(90%,37vw,300px);width:47%}
+#conversation .comic-cast img[data-character="ranger"]{height:min(77%,32vw,270px)}
+#conversation .comic-cast img[data-character="wendigo"]{height:min(88%,38vw,294px)}
+#conversation .comic-cast img[data-character="chupacabra"]{height:min(60%,20vw,158px);width:40%}
 #conversation .ocean-conversation .conversation-art{
   background-color:#1a3d3d;background-repeat:no-repeat;background-size:contain;
 }
 #conversation .ocean-conversation .comic-cast{
-  inset:48% auto max(3%,calc((100% - min(100vw - 16px,760px) * .5) / 2)) 7%;
-  width:23%;
+  inset:40% auto max(3%,calc((100% - min(100vw - 16px,760px) * .5) / 2)) 7%;
+  width:28%;
 }
 #conversation .ocean-conversation .comic-cast img{
   width:100%;height:100%;scale:1 1;
 }
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{
+  top:auto;bottom:var(--speech-bottom,68%);left:13%;max-width:min(55%,325px);
+  padding:5px 11px 6px;border-radius:24px 28px 23px 25px;
+}
+#conversation .conversation-scene[data-speaker][data-speaker-side="right"] .conversation-copy{
+  left:auto;right:13%;
+}
+#conversation .conversation-scene[data-speaker="chupacabra"]:not(.park-transition) .conversation-copy{bottom:var(--speech-bottom,45%)}
+#conversation .conversation-scene.ocean-conversation[data-speaker-side="right"] .conversation-copy{bottom:51%}
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .scene-progress{display:none}
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy h2{font-size:.72rem}
+#conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy p{
+  font-size:clamp(.72rem,2.6vw,.9rem);line-height:1.2;
+}
+#flood-panels figcaption{border-radius:16px 18px 15px 17px;background:#fff9e9d9;max-width:92%}
 @media(max-width:540px){
-  #conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,34vw)}
-  #conversation .comic-cast img[data-character="chupacabra"]{height:min(60%,21vw)}
+  #conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,49vw)}
+  #conversation .comic-cast img[data-character="mothman"]{height:min(96%,42vw)}
+  #conversation .comic-cast img[data-character="chupacabra"]{height:min(58%,23vw)}
+}
+@media (max-height:390px){
+  #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{max-width:66%}
 }
