@@ -1,10 +1,27 @@
 'use strict';
 
 const woodlandAudio = (() => {
-  const opening = new Audio('assets/audio/opening-credits.mp3');
-  const theme = new Audio('assets/audio/woodland-theme.mp3');
-  opening.preload = 'auto';
-  theme.preload = 'none';
+  const opening = new Audio();
+  const theme = new Audio();
+  const music = new Map([
+    ['assets/audio/opening-credits.mp3', opening],
+    ['assets/audio/woodland-theme.mp3', theme]
+  ]);
+  for (const audio of music.values()) audio.preload = 'none';
+
+  async function preload(path, signal) {
+    const audio = music.get(path);
+    try {
+      const response = await fetch(path, { cache: 'force-cache', signal });
+      if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
+      audio.preload = 'auto';
+      audio.src = URL.createObjectURL(await response.blob());
+    } catch (error) {
+      audio.preload = 'none';
+      audio.src = path;
+      throw error;
+    }
+  }
   opening.volume = 0.56;
   theme.volume = 0.44;
   theme.loop = true;
@@ -76,6 +93,9 @@ const woodlandAudio = (() => {
     const next = scene === 'credits' ? opening : theme;
     track.pause();
     track = next;
+    if (!track.getAttribute('src')) {
+      track.src = scene === 'credits' ? 'assets/audio/opening-credits.mp3' : 'assets/audio/woodland-theme.mp3';
+    }
     if (scene === 'credits') {
       openingStarted = performance.now();
       opening.currentTime = 0;
@@ -132,5 +152,5 @@ const woodlandAudio = (() => {
   }
 
   refresh();
-  return { setScene, effect };
+  return { setScene, effect, preload };
 })();

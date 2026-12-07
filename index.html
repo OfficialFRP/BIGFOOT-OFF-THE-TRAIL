@@ -7,6 +7,7 @@
 <title>Bigfoot: Off the Trail</title>
 <link rel="stylesheet" href="style.css">
 <script src="audio.js" defer></script>
+<script src="loading.js" defer></script>
 <script src="game.js" defer></script>
 </head>
 <body>
@@ -56,9 +57,14 @@
 <h2 id="selection-title"></h2>
 <div id="parks"></div>
 </dialog>
+<dialog id="game-loading" aria-labelledby="loading-title">
+<h2 id="loading-title">Loading Bigfoot</h2>
+<progress id="loading-progress" value="0" max="1" aria-label="Game media loaded"></progress>
+<p id="loading-status">0%</p>
+</dialog>
 <dialog id="credits" aria-labelledby="credits-title">
 <div id="credit-scene" class="credit-scene">
-<img id="credit-overlook" src="assets/credits-overlook.webp" alt="" hidden>
+<img id="credit-illustration" alt="" hidden>
 <div class="credit-copy"><p class="eyebrow" id="credits-label"></p><h2 id="credits-title"></h2><a id="credit-inspire" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" hidden>inspireclothing.art</a></div>
 </div>
 <button id="credit-skip" aria-label="Skip opening credits" autofocus><span>Tap or click to skip</span></button>

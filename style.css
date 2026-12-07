@@ -148,7 +148,7 @@ dialog{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
 #credits{background:#0a1611}
 .credit-scene{position:relative;isolation:isolate;overflow:hidden}
 .credit-copy{z-index:1;text-shadow:0 2px 12px #0a1511,0 2px 5px #10130e}
-#credit-overlook{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.79)}
+#credit-illustration{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.79)}
 .cryptid-card{display:grid;gap:8px;text-align:left;background:transparent;border:0;padding:0}
 .cryptid-card:hover strong{color:var(--gold)}
 #cryptid-detail{width:min(560px,calc(100% - 22px));max-width:none}
@@ -415,7 +415,7 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 #menu-options button:hover,#menu-options button:focus-visible{background:#293f30da}
 #menu-options .primary{color:#fff4ce;background:#735222ad}
 .hero h1{font-size:clamp(2rem,5vw,4.5rem)}
-#credit-overlook{object-fit:contain}
+#credit-illustration{object-fit:contain}
 .aid-dialogue{
   position:relative;background:#fff8dfb5;color:#263122;border:2px solid #263122;
   border-radius:35% 42% 44% 36% / 33% 39% 36% 32%;box-shadow:2px 2px 0 #0a1611;
@@ -668,4 +668,26 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   #game .aid-dialogue{padding:3px 6px}
   #game .aid-dialogue p{margin-top:2px;line-height:1.1}
   #game #aid{min-height:32px;padding-block:3px}
+}
+
+#game-loading{
+  width:min(420px,calc(100% - 28px));max-width:none;text-align:center;
+  padding:clamp(18px,6vw,35px);background:#14271f;border-color:#b19b69;
+}
+#game-loading h2{margin:0 0 15px;font:700 clamp(1.45rem,5vw,2.1rem)/1.1 Georgia,serif}
+#loading-progress{width:100%;height:12px;accent-color:var(--gold)}
+#loading-status{margin:10px 0 0;color:var(--gold);font-variant-numeric:tabular-nums}
+#credit-scene[data-credit="0"]{background:#080f13}
+#credit-scene[data-credit="1"]{background:radial-gradient(ellipse at 50% 40%,#293225,#0b110f 73%)}
+#credit-scene:is([data-credit="0"],[data-credit="1"]) #credit-illustration{filter:none}
+#credit-scene[data-credit="1"] #credit-illustration{
+  width:66%;height:40%;inset:29% 17% auto;
+}
+#credit-scene[data-credit="1"] .credit-copy{
+  width:min(100%,580px);height:min(55dvh,330px);display:grid;grid-template-rows:auto 1fr;
+  align-items:end;
+}
+#credit-scene[data-credit="0"] :is(.credit-copy h2,.credit-copy .eyebrow),
+#credit-scene[data-credit="1"] .credit-copy h2{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);
 }

@@ -781,9 +781,9 @@ function showJournal() {
 }
 
 const creditCards = [
-  ['Presents', 'Feather Rock Productions'],
-  ['IN ASSOCIATION WITH', 'Team INSPIRE'],
-  ['', 'Bigfoot: Off the Trail']
+  ['Presents', 'Feather Rock Productions', 'assets/credit-feather-rock.webp'],
+  ['IN ASSOCIATION WITH', 'Team INSPIRE', 'assets/credit-inspire-logo.webp'],
+  ['', 'Bigfoot: Off the Trail', 'assets/credits-overlook.webp']
 ];
 const creditDuration = 3000;
 let creditIndex = 0;
@@ -803,18 +803,21 @@ function closeCredits() {
 }
 function renderCredit() {
   clearTimeout(creditTimer);
-  const [label, title] = creditCards[creditIndex];
+  const [label, title, illustration] = creditCards[creditIndex];
+  const art = $('credit-illustration');
+  art.src = illustration;
+  art.hidden = false;
+  $('credit-scene').dataset.credit = String(creditIndex);
   $('credits-label').textContent = label;
   $('credits-title').textContent = title;
   const copy = $('credits-title').parentElement;
   copy.classList.toggle('first-credit', creditIndex === 0);
   copy.classList.toggle('title-credit', creditIndex === creditCards.length - 1);
-  $('credit-overlook').hidden = creditIndex !== creditCards.length - 1;
   $('credits-label').hidden = !label;
   $('credit-inspire').hidden = creditIndex !== 1;
   creditFade?.cancel();
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    creditFade = $('credits-title').parentElement.animate([
+    creditFade = (creditIndex === 0 ? art : copy).animate([
       { opacity: 0, offset: 0 },
       { opacity: 1, offset: 0.14 },
       { opacity: 1, offset: 0.86 },
@@ -1539,4 +1542,5 @@ for (const id of ['conversation-portrait', 'conversation-listener']) {
 }
 new ResizeObserver(positionSpeechBubble).observe($('conversation-scene'));
 
-openCredits();
+$('game-loading').addEventListener('cancel', event => event.preventDefault());
+loadGameMedia().then(openCredits);
