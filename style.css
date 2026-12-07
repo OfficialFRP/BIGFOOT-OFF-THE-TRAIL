@@ -358,7 +358,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 #conversation [data-speaker-side="right"] #conversation-portrait,
 #conversation [data-speaker-side="left"] #conversation-listener{right:0;left:auto;scale:-1 1}
 #conversation .conversation-copy{
-  --bubble:rgba(255,249,231,.89);
+  --bubble:rgba(255,249,231,.82);
   position:absolute;z-index:2;top:9px;left:10px;margin:0;
   width:max-content;max-width:min(72%,540px);padding:6px 14px 8px;
   background:var(--bubble);color:#14291f;border:2px solid #273b2e;
@@ -403,7 +403,7 @@ body:has(#menu:not([hidden])) > header{flex:none}
 body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1;display:flex;margin:0;padding:0}
 #menu{width:100%;display:flex}
 .menu-art{position:absolute;inset:0;z-index:-2}
-.menu-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.menu-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 43%}
 .hero::after{
   content:'';position:absolute;inset:-20px;z-index:-3;
   background:url('assets/menu-leaf-cast.webp') center/cover;
@@ -420,12 +420,12 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 .hero h1{font-size:clamp(2rem,5vw,4.5rem)}
 #credit-overlook{object-fit:contain}
 .aid-dialogue{
-  position:relative;background:#fff8df;color:#263122;border:2px solid #263122;
+  position:relative;background:#fff8dfd4;color:#263122;border:2px solid #263122;
   border-radius:35% 42% 44% 36% / 33% 39% 36% 32%;box-shadow:2px 2px 0 #0a1611;
 }
 .aid-dialogue::before{
   content:'';position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;
-  background:#fff8df;border-top:2px solid #263122;border-left:2px solid #263122;
+  background:#fff8dfd4;border-top:2px solid #263122;border-left:2px solid #263122;
   transform:rotate(45deg);
 }
 @media(max-width:680px){
@@ -529,7 +529,8 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
 #conversation .comic-cast img[data-character="mothman"]{height:min(100%,43vw,365px);width:61%}
 #conversation .comic-cast img[data-character="ranger"]{height:min(77%,32vw,270px)}
 #conversation .comic-cast img[data-character="cub"]{height:min(52%,21vw,178px)}
-#conversation .comic-cast img[data-character="wendigo"]{height:min(88%,38vw,294px)}
+#conversation .comic-cast img[data-character="alien"]{height:min(58%,23.5vw,197px)}
+#conversation .comic-cast img[data-character="wendigo"]{height:min(94%,41vw,308px);width:49%}
 #conversation .comic-cast img[data-character="chupacabra"]{height:min(60%,20vw,158px);width:40%}
 #conversation .ocean-conversation .conversation-art{
   background-color:#1a3d3d;background-repeat:no-repeat;background-size:contain;
@@ -604,30 +605,28 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   .menu-copy{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:0 20px;align-items:center}
   .menu-copy > *{grid-column:1}
   #menu-options{grid-column:2;grid-row:1 / span 3}
-  .menu-art{top:65px}
 }
 @media(orientation:portrait) and (max-width:680px){
   .hero{padding-top:10px}
-  .menu-art{top:min(183px,32%);bottom:0}
-  .menu-art img{object-position:center bottom}
+  .menu-art img{object-position:center 22%}
   #menu-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   #menu-options button{font-size:clamp(.67rem,3.2vw,.86rem);padding:4px;min-height:40px}
   .hero h1{margin:3px 0 7px}
 }
 #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy{
-  border-radius:50% / 43%;text-align:center;padding:9px 19px 10px;
-  max-width:min(59%,345px);
+  border-radius:48% / 36%;text-align:center;padding:10px clamp(14px,4vw,23px) 11px;
+  max-width:min(64%,365px);
 }
 #conversation .conversation-scene[data-speaker]:not([data-speaker=""]) .conversation-copy p{
   text-wrap:pretty;overflow-wrap:anywhere;
 }
 #conversation .conversation-scene[data-speaker-side="left"] .conversation-copy::before{left:31%}
 #conversation .conversation-scene[data-speaker-side="right"] .conversation-copy::before{right:31%}
-#flood-panels figcaption{border-radius:47% 49% 46% 50% / 41% 44% 39% 43%;text-align:center;padding:6px 12px}
+#flood-panels figcaption{border-radius:43% 46% 44% 45% / 35% 38% 36% 36%;text-align:center;padding:6px 12px;background:#fff9e9cc}
 .aid-dialogue{border-radius:48% 50% 47% 44% / 36% 41% 34% 39%;padding-inline:10px}
 #conversation .creek-conversation .comic-cast{left:4%;right:4%}
-#conversation .creek-conversation .comic-cast img[data-character="mothman"]{width:51%}
-#conversation .creek-conversation .comic-cast img[data-character="bigfoot"]{width:49%}
+#conversation .creek-conversation .comic-cast img[data-character="mothman"]{width:51%;height:min(90%,32vw,294px)}
+#conversation .creek-conversation .comic-cast img[data-character="bigfoot"]{width:49%;height:min(100%,36vw,325px)}
 #conversation .ocean-conversation .comic-cast{
   inset:20% auto max(3%,calc((100% - min(100vw - 16px,760px) * .5) / 2)) 4%;
   width:41%;

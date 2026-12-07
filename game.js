@@ -263,7 +263,7 @@ const scenes = [
       ['alien', 'I flew low to spot the traps. Every circle marks safe ground. Follow them to the big cedar.'],
       ['cub', 'Dad! I’m by the big cedar. Follow the circles the saucer made!', 'curious'],
       ['cub', 'Everyone’s here! We’ve been taking turns watching for you from the high branches.', 'joy'],
-      ['ranger', 'I’ll keep everyone back. Take it one circle at a time, Bigfoot.', 'reassure']
+      ['ranger', 'Stay by the cedar, Little Foot. Your dad will be there in a minute.', 'reassure']
     ],
     departure: [
       ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'reassure'],
@@ -330,7 +330,7 @@ const waterCharacters = new Set(['nessie', 'siren', 'kraken']);
 
 let cryptidIndex = 0;
 function guidePortrait(asset) {
-  return `assets/${asset === 'nessie' ? 'nessie-coast-portrait' : asset}.webp`;
+  return `assets/${asset === 'nessie' ? 'nessie-coast-portrait' : asset === 'mrs-bigfoot' ? 'mrs-bigfoot-leaf-mantle' : asset}.webp`;
 }
 
 function showCryptid(index) {
@@ -510,6 +510,7 @@ function conversationSprite(character, pose, listening = false, facing = null) {
       pose === 'relieved' ? 'relief' : pose === 'concern' || pose === 'worried' ? 'concern' : 'talk';
     return `assets/bigfoot-eyeline-${expression}.webp`;
   }
+  if (character === 'ranger' && facing === 'cub') return 'assets/ranger-little-foot.webp';
   if (listening && (character === 'ranger' || character === 'chupacabra')) return `assets/${character}-look-up.webp`;
   if (listening && character === 'mothman') return 'assets/mothman-watchful.webp';
   if (listening && character === 'wendigo') return 'assets/wendigo-folded.webp';
