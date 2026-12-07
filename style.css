@@ -452,3 +452,15 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   #conversation .conversation-art > img{max-height:clamp(100px,38dvh,190px)}
   #conversation .comic-cast img{max-height:clamp(100px,38dvh,190px)}
 }
+
+#field-guide[data-view="bonus"] .skin-card img{background:transparent}
+#conversation .comic-cast img{transition:transform 180ms ease-out}
+#conversation #conversation-portrait{transform:translateY(-5%) scale(1.04)}
+#conversation [data-beat="1"] #conversation-portrait{transform:translateY(-9%) scale(.99)}
+#conversation [data-beat="2"] #conversation-portrait{transform:translateY(-4%) scale(1.08)}
+#conversation #conversation-listener{transform:scale(.92);transform-origin:bottom center}
+#conversation [data-beat="1"] #conversation-listener{transform:scale(.97)}
+#conversation [data-beat="2"] #conversation-listener{transform:translateY(-3%) scale(.93)}
+@media(prefers-reduced-motion:reduce){
+  #conversation .comic-cast img{transition:none}
+}
