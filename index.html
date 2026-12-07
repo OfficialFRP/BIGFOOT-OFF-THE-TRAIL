@@ -13,7 +13,7 @@
 <header><nav class="header-nav" aria-label="Game and partner"><button id="home" class="brand">Main Menu</button><a class="inspire-link" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" aria-label="Team INSPIRE clothing website">INSPIRE</a></nav><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><label class="difficulty-label">Difficulty <select id="difficulty" title="Applies to the next board"><option value="easy">Easy</option><option value="medium" selected>Normal</option><option value="hard">Hard</option></select></label><button type="button" id="fullscreen" title="Toggle full screen (F)">Full screen</button><button id="save-switch" class="brand"></button></div></header>
 <main>
 <section id="menu">
-<div class="hero"><picture class="menu-art"><source media="(orientation: portrait) and (max-width: 680px)" srcset="assets/menu-leaf-cast-portrait.webp"><img src="assets/menu-leaf-cast.webp" alt="Bigfoot and his friends in the forest, with Wendigo among the trees on the left"></picture><div class="menu-copy"><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids and Characters</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
+<div class="hero"><picture class="menu-art"><source media="(orientation: portrait) and (max-width: 680px) and (min-height: 520px)" srcset="assets/menu-leaf-cast-portrait.webp"><img src="assets/menu-leaf-cast.webp" alt="Bigfoot and his friends in the forest, with Wendigo among the trees on the left"></picture><div class="menu-copy"><p class="eyebrow">A WILDERNESS PUZZLE ADVENTURE</p><h1>BIGFOOT<span>OFF THE TRAIL</span></h1><p>Suspicious footprints. Strange allies.<br>A long way home.</p><div class="actions" id="menu-options"><button id="campaign" class="primary">Story Mode</button><button id="free">Free Play</button><button id="collection">Achievements &amp; Skins</button><button id="cryptids-open">Cryptids and Characters</button><button id="bonus-open">Bonus Material</button><button id="credits-replay">Opening Credits</button></div></div></div>
 
 </section>
 <section id="journal" hidden>
@@ -27,7 +27,7 @@
 <h1 id="guide-title"></h1>
 <div id="bonus-tabs" class="actions" hidden aria-label="Bonus Material views">
 <button id="park-notes-tab" aria-pressed="true">Park Notes</button><button id="story-board-tab" aria-pressed="false">Story Board</button>
-<button id="story-view-all" hidden>View All</button></div><div id="guide-cards" class="card-grid"></div>
+<button id="story-view-all" hidden>View All</button></div><div id="guide-cards" class="card-grid"></div><div id="guide-park-detail" hidden></div>
 </section>
 <section id="game" hidden>
 <div class="mission" id="mission"><div><p class="eyebrow" id="chapter"></p><h1 id="park"></h1><p id="subtitle"></p></div></div>
