@@ -453,14 +453,20 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   #conversation .comic-cast img{max-height:clamp(100px,38dvh,190px)}
 }
 
-#field-guide[data-view="bonus"] .skin-card img{background:transparent}
-#conversation .comic-cast img{transition:transform 180ms ease-out}
-#conversation #conversation-portrait{transform:translateY(-5%) scale(1.04)}
-#conversation [data-beat="1"] #conversation-portrait{transform:translateY(-9%) scale(.99)}
-#conversation [data-beat="2"] #conversation-portrait{transform:translateY(-4%) scale(1.08)}
-#conversation #conversation-listener{transform:scale(.92);transform-origin:bottom center}
-#conversation [data-beat="1"] #conversation-listener{transform:scale(.97)}
-#conversation [data-beat="2"] #conversation-listener{transform:translateY(-3%) scale(.93)}
-@media(prefers-reduced-motion:reduce){
-  #conversation .comic-cast img{transition:none}
+#field-guide .skin-card img,#journal .skin-card img,#cryptid-detail-image{background:transparent}
+#bonus-tabs{margin-bottom:18px}
+#conversation .comic-cast{padding:0 12% 6px}
+#conversation .comic-cast img{
+  min-width:0;width:46%;height:min(100%,33vw);max-height:100%;
+  object-position:center bottom;animation:none;transition:none;transform:none;
+  filter:drop-shadow(0 4px 2px #26352850);
+}
+#conversation .park-transition .conversation-copy{
+  border-radius:12px;text-align:center;background:#24392d;color:var(--paper);
+  border-color:var(--line);box-shadow:none;
+}
+#conversation .park-transition :is(h2,.scene-progress){color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){
+  #conversation .park-transition .conversation-art{animation:park-reveal 260ms ease-out}
+  @keyframes park-reveal{from{opacity:.35}to{opacity:1}}
 }
