@@ -155,14 +155,14 @@ const floodPages = {
   rescue: [
     ['Bigfoot', 'Ranger, I’m right here. Reach up!', 'Bigfoot braces against a tree and reaches down to Mary.'],
     ['Ranger Mary', 'I’ve got your hand. Don’t let go!', 'Their hands clasp above the rushing water.'],
-    ['Bigfoot', 'I’ve got you too. The ground’s solid here.', 'Bigfoot pulls Mary clear of the flood and onto a grassy ledge.'],
+    ['Ranger Mary', 'I’m on solid ground. Pip, are you all right?', 'Mary is safely on the grassy bank beside Bigfoot, with Pip at her shoulder.'],
     ['Ranger Mary', 'I went under. You saved me. I’m Mary.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
   ],
   tracks: [
     ['Ranger Mary', 'The whole bridge is gone. We’ll take the ridge trail.', 'In the morning, Mary and Bigfoot look back at the missing bridge span.'],
     ['Bigfoot', 'Little Foot’s tracks! My family was across the creek.', 'Bigfoot points out small tracks and a bent fern above the flood line.'],
     ['Ranger Mary', 'You saved me. I’ll help you find your family.', 'Mary and Pip stand beside Bigfoot as the rain clears.'],
-    ['Bigfoot', 'Another bent fern. Little Foot wants us to follow.', 'The three friends follow the higher forest trail into dawn.']
+    ['Bigfoot', 'Look, a bent fern, Littlefoot wants us to follow.', 'The three friends follow the higher forest trail into dawn.']
   ]
 };
 
@@ -178,7 +178,7 @@ const scenes = [
     arrival: [
       ['ranger', 'Base, the bridge is gone. Keep the trail closed. We’re following tracks on the ridge.', 'field-radio'],
       ['bigfoot', 'Little Foot’s tracks are still fresh. They must have found higher ground.', 'concern'],
-      ['ranger', 'I’ll ask the rangers to put their cameras away. Can you read the tracks without them?', 'reassure'],
+      ['ranger', 'I’ll keep an eye out for tracks and have Pip scan the area from the trees.', 'comic-listen'],
       ['bigfoot', 'Another bent fern. Little Foot only leaves those where the trail splits.', 'hopeful'],
       ['bigfoot', 'It points south. Pip has spotted another one!', 'hopeful']
     ],
@@ -219,7 +219,7 @@ const scenes = [
       ['mothman', 'I can hear the creek below me. Follow my voice and we’ll both find the bank.', 'gesture'],
       ['mothman', 'Someone left you a pinecone on the far bank. It points west.', 'guide'],
       ['bigfoot', 'That’s how my kid leaves directions. West it is.', 'hopeful'],
-      ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'reassure']
+      ['ranger', 'I’ll put up a washout sign behind you. That should give your family time to get farther west.', 'field-radio']
     ]
   },
   {
@@ -326,12 +326,18 @@ const cryptidDetails = {
   cub: ['Little Foot marks the way with bent ferns, a pinecone, and small footprints. Those trail signs connect the chapters.', 'Bigfoot’s search for Little Foot leads to the final reunion at the family den.']
 };
 
+const waterCharacters = new Set(['nessie', 'siren', 'kraken']);
+
+function characterArt(character) {
+  return `assets/${character}${waterCharacters.has(character) ? '-in-water' : ''}.webp`;
+}
+
 let cryptidIndex = 0;
 function showCryptid(index) {
   cryptidIndex = (index + cryptids.length) % cryptids.length;
   const [asset, name, description, source] = cryptids[cryptidIndex];
   const [history, role] = cryptidDetails[asset];
-  $('cryptid-detail-image').src = `assets/${asset}.webp`;
+  $('cryptid-detail-image').src = characterArt(asset);
   $('cryptid-detail-title').textContent = name;
   $('cryptid-detail-summary').textContent = description;
   $('cryptid-detail-history').textContent = history;
@@ -394,7 +400,7 @@ function showGuide(bonus, storyBoard = false) {
     const title = document.createElement('strong');
     const info = document.createElement('p');
     card.className = 'collection-card skin-card';
-    image.src = `assets/${asset}.webp`;
+    image.src = characterArt(asset);
     image.alt = '';
     image.loading = 'lazy';
     title.textContent = name;
@@ -509,7 +515,7 @@ function renderFloodPage(page) {
     const label = document.createElement('strong');
     art.className = 'flood-panel-art';
     if (page === 'rescue' && index === 2) {
-      art.style.backgroundImage = "url('assets/prologue-rescue-panel-7.webp')";
+      art.style.backgroundImage = "url('assets/prologue-rescue-safe-bank.webp')";
       art.classList.add('single-panel');
     } else {
       art.style.backgroundImage = `url('assets/prologue-${page}.webp')`;
@@ -546,8 +552,10 @@ function renderConversation() {
   if (comic) renderFloodPage(pose);
   scene.classList.toggle('park-transition', transition);
   const partner = spoken ? conversationPartner(speaker, location) : undefined;
+  const ocean = parkIndex === 4 && spoken;
+  scene.classList.toggle('ocean-conversation', ocean);
   art.style.backgroundImage = cover ? "url('assets/prologue-cover.webp')" :
-    speaker && !comic ? `url('assets/park-${parkIndex}.webp')` : '';
+    speaker && !comic ? `url('assets/park-${ocean ? '4-water-cast' : parkIndex}.webp')` : '';
   if (cover) {
     art.setAttribute('role', 'img');
     art.setAttribute('aria-label', 'Bigfoot and Ranger Mary look out over a storm-swollen creek and broken bridge.');
@@ -580,13 +588,20 @@ function renderConversation() {
   finale.hidden = Boolean(speaker);
   scene.dataset.speakerSide = 'caption';
   if (spoken) {
-    const left = partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
+    const left = ocean ? speaker === 'bigfoot' || speaker === 'nessie' :
+      partner !== 'bigfoot' && (speaker === 'bigfoot' || speaker.localeCompare(partner) < 0);
     scene.dataset.speakerSide = left ? 'left' : 'right';
+    const listenerCharacter = ocean && waterCharacters.has(speaker) && waterCharacters.has(partner)
+      ? 'bigfoot' : partner;
+    portrait.hidden = ocean && waterCharacters.has(speaker);
+    listener.hidden = ocean && waterCharacters.has(listenerCharacter);
+    portrait.dataset.character = speaker;
+    listener.dataset.character = listenerCharacter;
     portrait.alt = speakers[speaker];
-    listener.alt = speakers[partner];
+    listener.alt = speakers[listenerCharacter];
     const stance = pose || (speaker === 'wendigo' && scenePosition % 2 ? 'guide' : undefined);
-    portrait.src = conversationSprite(speaker, stance);
-    listener.src = conversationSprite(partner, undefined, true);
+    if (!portrait.hidden) portrait.src = conversationSprite(speaker, stance);
+    if (!listener.hidden) listener.src = conversationSprite(listenerCharacter, undefined, true);
   } else if (!speaker && !finale.getAttribute('src')) {
     finale.src = 'assets/home-at-last.webp';
   }
@@ -868,7 +883,7 @@ const aidLines = {
 function renderAid() {
   const ally = level.allies[(revealLimit - revealsLeft) % level.allies.length];
   const portrait = $('aid-portrait');
-  const path = `assets/${ally === 'bigfoot' ? playerSkin().id : ally}.webp`;
+  const path = characterArt(ally === 'bigfoot' ? playerSkin().id : ally);
   if (portrait.getAttribute('src') !== path) portrait.src = path;
   $('aid-speaker').textContent = speakers[ally];
   $('aid-line').textContent = revealsLeft ? aidLines[ally] : 'You’ve used all three safe reveals.';
@@ -1120,8 +1135,9 @@ function launch(index, arrival = true) {
   if ($('selection').open) $('selection').close();
   $('menu').hidden = true;
   $('game').hidden = false;
-  document.body.style.setProperty('--park-background', `url('assets/park-${index}.webp')`);
-  $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/park-${index}.webp')`;
+  const landscape = index === 4 ? 'park-4-water-cast' : `park-${index}`;
+  document.body.style.setProperty('--park-background', `url('assets/${landscape}.webp')`);
+  $('mission').style.backgroundImage = `linear-gradient(90deg,#0a170fe8,#0a170f35),url('assets/${landscape}.webp')`;
   $('chapter').textContent = mode === 'story' ? `CHAPTER ${index + 1} / ${parks.length}` : 'FREE PLAY';
   $('park').textContent = level.name;
   $('subtitle').textContent = mode === 'story' ? level.title : 'Clear the board and identify every trap';

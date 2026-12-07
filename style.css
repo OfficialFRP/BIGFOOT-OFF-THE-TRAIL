@@ -502,3 +502,20 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   #flood-panels figure{animation:park-reveal 340ms ease-out}
   @keyframes park-reveal{from{opacity:0}to{opacity:1}}
 }
+
+#conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,30vw,255px)}
+#conversation .comic-cast img[data-character="chupacabra"]{height:min(65%,18vw,153px)}
+#conversation .ocean-conversation .conversation-art{
+  background-color:#1a3d3d;background-repeat:no-repeat;background-size:contain;
+}
+#conversation .ocean-conversation .comic-cast{
+  inset:48% auto max(3%,calc((100% - min(100vw - 16px,760px) * .5) / 2)) 7%;
+  width:23%;
+}
+#conversation .ocean-conversation .comic-cast img{
+  width:100%;height:100%;scale:1 1;
+}
+@media(max-width:540px){
+  #conversation .comic-cast img[data-character="bigfoot"]{height:min(100%,34vw)}
+  #conversation .comic-cast img[data-character="chupacabra"]{height:min(60%,21vw)}
+}
