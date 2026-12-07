@@ -145,23 +145,41 @@ const speakers = {
   siren: 'Siren', alien: 'Green Alien', cub: 'Little Foot'
 };
 
+const floodPages = {
+  flood: [
+    ['Ranger Mary', 'Base, close the Shenandoah trail. The creek is over the bridge.', 'Mary radios from the footbridge as rain pounds the swollen creek.'],
+    ['Ranger Mary', 'The boards are giving way!', 'The flood tears the center span free and Mary loses her footing.'],
+    ['Ranger Mary', 'Help! I can’t reach the bank!', 'The current sweeps Mary downstream as Pip clings to her.'],
+    ['Bigfoot', 'I see you! Reach for my hand!', 'Bigfoot spots Mary in the rapids and rushes toward the bank.']
+  ],
+  rescue: [
+    ['Bigfoot', 'Ranger, I’m right here. Reach up!', 'Bigfoot braces against a tree and reaches down to Mary.'],
+    ['Ranger Mary', 'I’ve got your hand. Don’t let go!', 'Their hands clasp above the rushing water.'],
+    ['Bigfoot', 'I’ve got you too. The ground’s solid here.', 'Bigfoot pulls Mary clear of the flood and onto a grassy ledge.'],
+    ['Ranger Mary', 'I went under. I thought I was gone. I’m Mary. Thank you for pulling me out.', 'Mary catches her breath on dry ground while Pip peeks out at her shoulder.']
+  ],
+  tracks: [
+    ['Ranger Mary', 'The whole bridge is gone. We’ll take the ridge trail.', 'In the morning, Mary and Bigfoot look back at the missing bridge span.'],
+    ['Bigfoot', 'Those are Little Foot’s tracks. My family was across the creek when the storm hit.', 'Bigfoot points out small tracks and a bent fern above the flood line.'],
+    ['Ranger Mary', 'You brought me back to dry ground. I’ll help you find your family.', 'Mary and Pip stand beside Bigfoot as the rain clears.'],
+    ['Bigfoot', 'Look, another bent fern. Little Foot wants us to follow.', 'The three friends follow the higher forest trail into dawn.']
+  ]
+};
+
 const prologue = [
-  ['ranger', 'That rain pushed the creek right over the footbridge. Is anyone there?', 'field-radio', -1],
-  ['bigfoot', 'The creek washed our trail away. My cub and the rest of my family were on the other side.', 'concern', -1],
-  ['bigfoot', 'Take my hand, Ranger. The bridge is giving way!', 'resolve', -1],
-  ['ranger', 'Thanks for pulling me out! I’m Ranger Mary. This little squirrel on my shoulder is Pip.', null, -1],
-  ['bigfoot', 'My cub. If people follow those tracks, they’ll find our whole tribe.', 'concern', -1],
-  ['ranger', 'You helped me. Now it’s my turn. I’ll close the trail while we look for your cub.', 'reassure', -1],
-  ['ranger', 'Look where Pip’s pointing. By that fern. Those tiny prints are still fresh.', 'reassure', -1]
+  ['comic-cover', 'Bigfoot: Off the Trail', 'cover', -1],
+  ['comic-page', 'The Shenandoah Washout', 'flood', -1],
+  ['comic-page', 'A Hand in the Flood', 'rescue', -1],
+  ['comic-page', 'Tracks Above the Water', 'tracks', -1]
 ];
 
 const scenes = [
   {
     arrival: [
-      ['ranger', 'Base, this is Ranger Mary. Two sets of tracks at the trailhead. One is so small I nearly missed it.', 'field-radio'],
-      ['bigfoot', 'That’s my kid. We got separated in the storm, and our trail home washed out.', 'concern'],
+      ['ranger', 'Base, the bridge is gone. Keep the trail closed. We’re following tracks on the ridge.', 'field-radio'],
+      ['bigfoot', 'Little Foot’s tracks are still fresh. They must have found higher ground.', 'concern'],
       ['ranger', 'I’ll ask the rangers to put their cameras away. Can you read the tracks without them?', 'reassure'],
-      ['bigfoot', 'See that bent fern? I taught Little Foot to leave one where the trail splits.', 'hopeful'],
+      ['bigfoot', 'Another bent fern. Little Foot only leaves those where the trail splits.', 'hopeful'],
       ['bigfoot', 'It points south. Pip has spotted another one!', 'hopeful']
     ],
     departure: [
@@ -462,7 +480,7 @@ const illustratedPartners = ['ranger', 'chupacabra', 'mothman', 'wendigo', 'ness
 
 function conversationPartner(speaker, chapter) {
   const isPartner = line => line && (line[3] ?? scenePark) === chapter &&
-    line[0] && line[0] !== 'park-title' && line[0] !== speaker;
+    speakers[line[0]] && line[0] !== speaker;
   for (let distance = 1; distance < sceneLines.length; distance++) {
     const next = sceneLines[scenePosition + distance];
     const previous = sceneLines[scenePosition - distance];
@@ -483,22 +501,61 @@ function conversationSprite(character, pose, listening = false) {
   return `assets/${character}${variant}.webp`;
 }
 
+function renderFloodPage(page) {
+  const panels = floodPages[page].map(([name, line, description], index) => {
+    const panel = document.createElement('figure');
+    const art = document.createElement('div');
+    const bubble = document.createElement('figcaption');
+    const label = document.createElement('strong');
+    art.className = 'flood-panel-art';
+    art.style.backgroundImage = `url('assets/prologue-${page}.webp')`;
+    art.style.backgroundPosition = `${index % 2 * 100}% ${Math.floor(index / 2) * 100}%`;
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', description);
+    label.textContent = name;
+    bubble.append(label, line);
+    panel.append(art, bubble);
+    return panel;
+  });
+  $('flood-panels').replaceChildren(...panels);
+}
+
 function renderConversation() {
   const [speaker, line, pose, chapter] = sceneLines[scenePosition];
   const location = chapter ?? scenePark;
   const scene = $('conversation-scene');
   const parkIndex = Math.max(0, location);
   const transition = speaker === 'park-title';
-  const spoken = Boolean(speaker && !transition);
+  const cover = speaker === 'comic-cover';
+  const comic = speaker === 'comic-page';
+  const spoken = Boolean(speakers[speaker]);
+  const art = $('conversation-art');
+  const page = $('flood-page');
+  const touch = $('conversation-touch');
+  scene.classList.toggle('flood-cover', cover);
+  scene.classList.toggle('flood-comic', comic);
+  art.hidden = comic;
+  page.hidden = !comic;
+  const touchSurface = comic ? page : art;
+  if (touch.parentElement !== touchSurface) touchSurface.append(touch);
+  if (comic) renderFloodPage(pose);
   scene.classList.toggle('park-transition', transition);
   const partner = spoken ? conversationPartner(speaker, location) : undefined;
-  $('conversation-art').style.backgroundImage = speaker
-    ? `url('assets/park-${parkIndex}.webp')` : '';
+  art.style.backgroundImage = cover ? "url('assets/prologue-cover.webp')" :
+    speaker && !comic ? `url('assets/park-${parkIndex}.webp')` : '';
+  if (cover) {
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', 'Bigfoot and Ranger Mary look out over a storm-swollen creek and broken bridge.');
+  } else {
+    art.removeAttribute('role');
+    art.removeAttribute('aria-label');
+  }
   $('conversation-progress').textContent = chapter === undefined
     ? `${scenePosition + 1} / ${sceneLines.length}`
     : `${chapter === -1 ? 'Prologue' : parks[chapter].name} · ${scenePosition + 1} / ${sceneLines.length}`;
-  $('conversation-title').textContent = transition ? `Level ${location + 1} · ${parks[location].name}` : speaker ? speakers[speaker] : 'Home at Last';
-  $('conversation-line').textContent = line;
+  $('conversation-title').textContent = transition ? `Level ${location + 1} · ${parks[location].name}` :
+    cover || comic ? line : speaker ? speakers[speaker] : 'Home at Last';
+  $('conversation-line').textContent = cover ? 'Prologue · Shenandoah' : comic ? '' : line;
   const portrait = $('conversation-portrait');
   const listener = $('conversation-listener');
   const finale = $('story-finale');
@@ -523,7 +580,7 @@ function renderConversation() {
   const nextLabel = transition && last ? 'Enter park' : last ? 'Finish dialogue' : 'Next slide';
   $('dialogue-next').setAttribute('aria-label', nextLabel);
   $('dialogue-next').title = nextLabel;
-  $('conversation-touch').setAttribute('aria-label', nextLabel);
+  touch.setAttribute('aria-label', nextLabel);
 }
 
 function closeConversation() {

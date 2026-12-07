@@ -467,6 +467,66 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
 }
 #conversation .park-transition :is(h2,.scene-progress){color:var(--gold)}
 @media(prefers-reduced-motion:no-preference){
-  #conversation .park-transition .conversation-art{animation:park-reveal 260ms ease-out}
-  @keyframes park-reveal{from{opacity:.35}to{opacity:1}}
+  #conversation .park-transition .conversation-art{animation:park-reveal 1.35s ease-out}
+  @keyframes park-reveal{from{opacity:0}to{opacity:1}}
+}
+
+#conversation :is(.park-transition,.flood-cover) .conversation-copy{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(calc(100% - 38px),590px);margin:0 0 15px;
+  background:#10211bea;color:var(--paper);border:1px solid #c9ab71;
+  box-shadow:0 3px 16px #0008;text-align:center;border-radius:12px;
+}
+#conversation :is(.park-transition,.flood-cover) h2{
+  color:#fff4d9;font:800 clamp(1.15rem,4vw,2.4rem)/1.1 Georgia,serif;
+}
+#conversation :is(.flood-cover,.flood-comic) .scene-progress{color:inherit;opacity:.85}
+#conversation .flood-cover .conversation-copy{bottom:auto;top:10px}
+#conversation .flood-cover .conversation-art{
+  height:min(60dvh,calc((100vw - 22px) * .667),465px);
+  background-color:#10211b;background-repeat:no-repeat;background-size:contain;
+}
+#conversation .flood-cover h2{text-transform:uppercase;letter-spacing:.055em}
+#conversation .flood-cover .conversation-art::before{
+  content:'';position:absolute;inset:0;background:linear-gradient(#0614108a,transparent 48%);
+}
+#conversation .flood-comic .conversation-copy{
+  justify-self:center;text-align:center;color:#fff4d9;background:transparent;
+  border:0;box-shadow:none;padding:4px 0;margin:8px 0;
+}
+#conversation .flood-comic .conversation-copy h2{color:inherit;font-family:Georgia,serif}
+#conversation .flood-comic #conversation-line{display:none}
+#flood-page{position:relative;width:100%;padding:0 55px 12px}
+#flood-panels{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  max-width:550px;margin:auto;
+}
+#flood-panels figure{
+  margin:0;min-width:0;display:flex;flex-direction:column;
+  background:#11251e;border:1px solid #4f6559;border-radius:9px;overflow:hidden;
+}
+.flood-panel-art{aspect-ratio:3/2;background-size:200% 200%;background-color:#253e33}
+#flood-panels figcaption{
+  position:relative;margin:6px;padding:6px 9px;border-radius:11px;
+  color:#15271e;background:#fff9e9;font-size:clamp(.75rem,2.6vw,.9rem);line-height:1.22;
+}
+#flood-panels figcaption::before{
+  content:'';position:absolute;top:-4px;left:17px;
+  width:8px;height:8px;transform:rotate(45deg);background:inherit;
+}
+#flood-panels figcaption strong{display:block;color:#375649;font-size:.78em;margin-bottom:2px}
+@media (max-width:540px){
+  #flood-page{padding-inline:10px}
+  #conversation .flood-comic .dialogue-arrows{top:0;transform:none;inset-inline:5px}
+  #conversation .flood-comic .dialogue-arrows button{width:44px;height:44px;min-height:44px}
+  #conversation .flood-comic .conversation-copy{width:calc(100% - 102px)}
+  #conversation:has(.flood-comic) #conversation-x{top:auto;bottom:8px}
+}
+@media (orientation:landscape) and (max-height:510px){
+  #conversation .flood-cover .conversation-art{height:62dvh}
+  #flood-panels{max-width:385px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  #flood-panels figure{animation:park-reveal 340ms ease-out}
 }
