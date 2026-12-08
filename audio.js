@@ -5,7 +5,7 @@ const woodlandAudio = (() => {
   const theme = new Audio();
   const music = new Map([
     ['assets/audio/opening-credits.mp3', opening],
-    ['assets/audio/woodland-theme.mp3', theme]
+    ['assets/audio/creekside-lofi.mp3', theme]
   ]);
   for (const audio of music.values()) audio.preload = 'none';
 
@@ -94,7 +94,7 @@ const woodlandAudio = (() => {
     track.pause();
     track = next;
     if (!track.getAttribute('src')) {
-      track.src = scene === 'credits' ? 'assets/audio/opening-credits.mp3' : 'assets/audio/woodland-theme.mp3';
+      track.src = scene === 'credits' ? 'assets/audio/opening-credits.mp3' : 'assets/audio/creekside-lofi.mp3';
     }
     if (scene === 'credits') {
       openingStarted = performance.now();

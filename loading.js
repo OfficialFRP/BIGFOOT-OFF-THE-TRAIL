@@ -6,7 +6,7 @@ const startupMedia = [
   "assets/credit-inspire-logo.webp",
   "assets/credits-overlook.webp",
   "assets/audio/opening-credits.mp3",
-  "assets/audio/woodland-theme.mp3",
+  "assets/audio/creekside-lofi.mp3",
   "assets/menu-leaf-cast.webp?v=original-menu",
   "assets/menu-leaf-cast-portrait.webp?v=original-menu",
   "assets/alien-comic-listen.webp",
