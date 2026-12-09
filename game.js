@@ -61,7 +61,7 @@ const achievements = [
 ];
 
 const saveKey = 'bigfoot-save-files-v1';
-const emptySave = () => ({ name: '', unlocked: 0, storyParks: [], freeParks: [], achievements: [], skin: 'bigfoot' });
+const emptySave = () => ({ name: '', unlocked: 0, storyParks: [], freeParks: [], achievements: [], skin: 'bigfoot', bestTimes: {} });
 const files = Array(3).fill(null);
 try {
   const stored = JSON.parse(localStorage.getItem(saveKey));
@@ -280,7 +280,7 @@ const scenes = [
 ];
 
 const parkTransitions = [
-  null,
+  'Fresh footprints lead away from the washed-out bridge.',
   'Little Foot’s trail bends south from Shenandoah into a sandstone canyon.',
   'A moth-wing mark points out of Big Bend toward a creek in the mist.',
   'Little Foot’s pinecone points west, where steam rises above a wooden trail.',
@@ -453,7 +453,7 @@ function openStoryBoard(index) {
   if (!storyUnlocked(index)) return;
   const lines = scenes.flatMap(({ arrival, departure }, chapter) => storyUnlocked(chapter)
     ? [
-      ...(chapter ? [parkTransition(chapter)] : []),
+      parkTransition(chapter),
       ...[...arrival, ...departure].map(([speaker, line, pose]) => [speaker, line, pose, chapter])
     ]
     : []);
@@ -839,7 +839,7 @@ function openCredits() {
   renderCredit();
 }
 
-let stage, level, tiles, buttons, start, exit, width, hits, marking, ended, revealsLeft, route, connected;
+let stage, level, roundDifficulty, tiles, buttons, start, exit, width, hits, marking, ended, revealsLeft, route, connected;
 const revealLimit = 3;
 const trapLimit = 3;
 let startedAt = null;
@@ -850,14 +850,30 @@ function elapsedSeconds() {
   return startedAt === null ? 0 : ((pausedAt ?? performance.now()) - startedAt) / 1000;
 }
 
-function updateClock() {
-  const seconds = Math.floor(elapsedSeconds());
+function formatTime(elapsed) {
+  const seconds = Math.floor(elapsed);
   const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
   const remainder = String(seconds % 60).padStart(2, '0');
-  const value = `${minutes}:${remainder}`;
+  return `${minutes}:${remainder}`;
+}
+
+function updateClock() {
+  const seconds = Math.floor(elapsedSeconds());
+  const value = formatTime(seconds);
   $('round-time').textContent = value;
   $('round-time').dateTime = `PT${seconds}S`;
   return value;
+}
+
+function recordKey() {
+  return `${mode}:${stage}:${roundDifficulty}`;
+}
+
+function renderPersonalBest() {
+  const difficulty = difficultyControl.querySelector(`option[value="${roundDifficulty}"]`).textContent;
+  const best = currentSave().bestTimes?.[recordKey()];
+  $('round-difficulty').textContent = difficulty;
+  $('best-time').textContent = Number.isFinite(best) ? formatTime(best) : '—';
 }
 
 function stopClock() {
@@ -904,17 +920,12 @@ function selection(nextMode) {
       : mode === 'story' ? park.title : `${park.size} × ${park.size} · 3-trap limit`;
     button.append(park.name, subtitle);
     button.onclick = () => {
-      const save = currentSave();
-      if (mode === 'free' || save.prologueSeen) {
+      if (mode !== 'story' || index !== 0) {
         launch(index);
         return;
       }
       $('selection').close();
-      showConversation(prologue, () => {
-        save.prologueSeen = true;
-        persist();
-        launch(index);
-      }, 0);
+      showConversation(prologue, () => launch(index), 0);
     };
     return button;
   }));
@@ -975,7 +986,7 @@ function generate() {
   route.reverse();
   const safe = new Set([...route, ...neighbors(start, true), ...tiles.filter(tile => tile.cache).map(tile => tile.index)]);
   const candidates = shuffle(tiles.filter(tile => !tile.blocked && !safe.has(tile.index)));
-  const trapCount = Math.max(1, level.danger + difficultyModes[difficultyControl.value]);
+  const trapCount = Math.max(1, level.danger + difficultyModes[roundDifficulty]);
   for (const tile of candidates.slice(0, trapCount)) tile.danger = true;
   for (const tile of tiles) tile.count = neighbors(tile.index, true).filter(i => tiles[i].danger).length;
 }
@@ -1069,18 +1080,11 @@ function render() {
   $('aid').disabled = !started || revealsLeft === 0 || ended;
 }
 
-let chapterIntroPending = false;
-
 function act(index, mark = marking) {
   const tile = tiles[index];
   if (pausedAt !== null || $('conversation').open || ended || tile.open || tile.blocked) return;
   if (!tiles[start].open) {
     if (index !== start || mark) return;
-    if (chapterIntroPending) {
-      chapterIntroPending = false;
-      showConversation(scenes[stage].arrival, () => act(index, false));
-      return;
-    }
     startedAt = performance.now();
     updateClock();
     clockInterval = setInterval(updateClock, 250);
@@ -1129,6 +1133,12 @@ function finish(won, shortcut = false) {
   const earned = [];
   if (won) {
     const save = currentSave();
+    if (!shortcut) {
+      const bestTimes = save.bestTimes ??= {};
+      const key = recordKey();
+      if (!Number.isFinite(bestTimes[key]) || seconds < bestTimes[key]) bestTimes[key] = seconds;
+      renderPersonalBest();
+    }
     const cleared = mode === 'story' ? save.storyParks : save.freeParks;
     if (!cleared.includes(stage)) cleared.push(stage);
     if (mode === 'story') {
@@ -1192,8 +1202,7 @@ function finish(won, shortcut = false) {
         $('result').showModal();
       });
     } else if (nextChapter) {
-      const next = stage + 1;
-      showConversation([parkTransition(next)], () => launch(next), next);
+      launch(stage + 1);
     } else {
       launch(stage, false);
     }
@@ -1261,6 +1270,8 @@ function launch(index, arrival = true) {
   updateClock();
   stage = index;
   level = parks[index];
+  roundDifficulty = difficultyControl.value;
+  renderPersonalBest();
   width = level.size;
   hits = 0;
   ended = false;
@@ -1301,7 +1312,7 @@ function launch(index, arrival = true) {
   $('board').replaceChildren(...buttons);
   render();
   window.scrollTo(0, 0);
-  chapterIntroPending = arrival && mode === 'story';
+  if (arrival) showConversation([parkTransition(index), ...scenes[index].arrival]);
 }
 
 $('campaign').onclick = () => selection('story');
@@ -1453,7 +1464,13 @@ const directions = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey ||
     event.target.closest('input, textarea, select, [contenteditable]')) return;
-  if (event.key.toLowerCase() === 'p' && !$('game').hidden && !event.repeat) {
+  const key = event.key.toLowerCase();
+  if (key === 'f' && !event.repeat) {
+    event.preventDefault();
+    toggleFullScreen();
+    return;
+  }
+  if (key === 'p' && !$('game').hidden && !event.repeat) {
     event.preventDefault();
     togglePause();
     return;
@@ -1461,12 +1478,6 @@ document.addEventListener('keydown', event => {
   if ($('round-paused').open) return;
   if (event.key in directions && navigate(directions[event.key], event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
     event.preventDefault();
-    return;
-  }
-  const key = event.key.toLowerCase();
-  if (key === 'f' && !event.repeat) {
-    event.preventDefault();
-    toggleFullScreen();
     return;
   }
   if ((key !== 'r' && key !== 'e' && key !== 'k') || event.repeat || $('game').hidden) return;
@@ -1505,7 +1516,6 @@ conversationTouch.onclick = event => {
 };
 
 $('talk').onclick = () => {
-  chapterIntroPending = false;
   showConversation(scenes[stage].arrival);
 };
 $('dialogue-previous').onclick = () => moveSlide(-1);

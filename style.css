@@ -401,7 +401,7 @@ body:has(#game:not([hidden])) > header {background:#102019d9}
   padding:0;border:0;border-radius:0;background:#192f24;
 }
 body:has(#menu:not([hidden])){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-body:has(#menu:not([hidden])) > header{position:relative;z-index:1;flex:none;background:#0c1915c9}
+body:has(#menu:not([hidden])) > header{position:relative;z-index:1;flex:none;background:#0c191565}
 body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1;display:flex;margin:0;padding:0}
 #menu{width:100%;display:flex}
 .menu-art{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none}
@@ -738,3 +738,9 @@ body:has(#menu:not([hidden])) main{width:100%;max-width:none;min-height:0;flex:1
   #game #round-time{font-size:.81rem}
   #pause-round{font-size:.73rem;padding-inline:6px}
 }
+
+.round-record{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:0 0 4px;font-size:clamp(.68rem,2.4vw,.81rem);color:var(--gold);
+}
+#best-time{font-variant-numeric:tabular-nums}
