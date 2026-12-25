@@ -267,6 +267,7 @@ const scenes = [
     ],
     departure: [
       ['ranger', 'Base, the family is together. We’ll pick up the traps and give them some room.', 'field-radio'],
+      ['ranger', 'Roger that, Ranger Mary. This is Special Agent Reed. We’ll send a team to extract you as soon as he’s safe.', 'radio-reply'],
       ['alien', 'The trail from the grove to your den is clear. I’ll light the way from above.'],
       ['bigfoot', 'You got us to the same patch of woods. Thanks for bringing our family home.', 'hopeful'],
       ['cub', 'I saved you a seat by the fire.'],
@@ -581,6 +582,9 @@ function positionSpeechBubble() {
 
 function conversationFrame(position) {
   const [speaker, line, pose, chapter] = sceneLines[position];
+  if (pose === 'radio-reply') {
+    return { ...conversationFrame(position - 1), line, radioReply: true };
+  }
   const location = chapter ?? scenePark;
   const parkIndex = Math.max(0, location);
   const spoken = Boolean(speakers[speaker]);
@@ -664,7 +668,7 @@ function paintConversation(frame, portraitReady, listenerReady) {
   $('conversation-progress').textContent = `Panel ${scenePosition + 1} / ${sceneLines.length}`;
   const title = $('conversation-title');
   title.textContent = transition ? `Level ${location + 1} · ${parks[location].name}` :
-    cover || comic ? line : speaker ? speakers[speaker] : 'Home at Last';
+    cover || comic ? line : frame.radioReply ? 'Special Agent Reed · Radio' : speaker ? speakers[speaker] : 'Home at Last';
   if (cover) {
     const wordmark = document.createElement('span');
     const subtitle = document.createElement('span');
