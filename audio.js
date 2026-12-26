@@ -27,8 +27,7 @@ const woodlandAudio = (() => {
   theme.loop = true;
 
   let muted = false;
-  try { muted = localStorage.getItem('bigfoot-muted') === 'true'; } catch {}
-  let enabled = false;
+  let enabled = true;
   let track = opening;
   let openingStarted = 0;
   let context;
@@ -72,14 +71,13 @@ const woodlandAudio = (() => {
         muted = true;
         track.pause();
       }
-      try { localStorage.setItem('bigfoot-muted', String(muted)); } catch {}
-      refresh();
+          refresh();
     });
   }
 
   function activateFromInput(event) {
     if (event.target.closest('[data-sound-toggle]')) return;
-    if (!enabled || context?.state === 'suspended') enable();
+    if (!context || track.paused || context.state === 'suspended') enable();
   }
 
   document.addEventListener('click', activateFromInput, true);
