@@ -788,7 +788,7 @@ function showJournal() {
 const creditCards = [
   ['Presents', 'Feather Rock Productions', 'assets/credit-feather-rock.webp'],
   ['IN ASSOCIATION WITH', 'Team INSPIRE', 'assets/credit-inspire-logo.webp'],
-  ['', 'Bigfoot: Off the Trail', 'assets/credits-overlook.webp']
+  ['', 'Bigfoot: Off the Trail', 'assets/credits-overlook.webp?v=cloak']
 ];
 const creditDuration = 3000;
 let creditIndex = 0;
@@ -821,6 +821,11 @@ function renderCredit() {
   $('credits-label').hidden = !label;
   $('credit-inspire').hidden = creditIndex !== 1;
   creditFade?.cancel();
+  const held = creditIndex === creditCards.length - 1;
+  const prompt = held ? 'Tap anywhere to continue' : 'Tap or click to skip';
+  $('credit-skip').querySelector('span').textContent = prompt;
+  $('credit-skip').setAttribute('aria-label', prompt);
+  if (held) return;
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     creditFade = (creditIndex === 0 ? art : copy).animate([
       { opacity: 0, offset: 0 },
@@ -1349,9 +1354,14 @@ $('conversation-home').onclick = () => {
 $('save-switch').onclick = showSaves;
 $('collection').onclick = showJournal;
 $('credits-replay').onclick = openCredits;
-$('credit-skip').onclick = closeCredits;
+function skipToTitle() {
+  if (creditIndex === creditCards.length - 1) return closeCredits();
+  creditIndex = creditCards.length - 1;
+  renderCredit();
+}
+$('credit-skip').onclick = skipToTitle;
 $('credits').onclick = event => {
-  if (event.target === $('credits')) closeCredits();
+  if (event.target === $('credits')) skipToTitle();
 };
 $('credits').addEventListener('cancel', event => {
   event.preventDefault();

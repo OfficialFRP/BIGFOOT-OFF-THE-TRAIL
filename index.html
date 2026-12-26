@@ -8,8 +8,16 @@
 <link rel="stylesheet" href="style.css?v=trail-records">
 <script src="audio.js?v=creekside" defer></script>
 <script src="loading.js?v=creekside" defer></script>
-<script src="game.js?v=trail-records" defer></script>
-</head>
+<script src="game.js?v=title-hold" defer></script>
+<style>
+#credits{touch-action:manipulation;max-height:100dvh}
+#credits:has(.title-credit){width:100vw;height:100dvh;border:none;border-radius:0}
+#credits #credit-scene[data-credit="2"]{height:100%;min-height:0;background:#081610;box-sizing:border-box;cursor:pointer}
+#credits .title-credit{position:absolute;left:4%;width:57%;top:50%;transform:translateY(-50%)}
+#credits .title-credit h2{font-size:clamp(24px,min(6vw,10dvh),82px);color:#fff3ca;line-height:1.08}
+#credits #credit-skip{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#credits #credit-skip span{background:#10271fed;color:white;font-size:16px}
+</style></head>
 <body>
 <header><nav class="header-nav" aria-label="Game and partner"><button id="home" class="brand">Main Menu</button><a class="inspire-link" href="https://inspireclothing.art/" target="_blank" rel="noopener noreferrer" aria-label="Team INSPIRE clothing website">INSPIRE</a></nav><div class="header-actions"><button type="button" data-sound-toggle>Enable sound</button><label class="difficulty-label">Difficulty <select id="difficulty" title="Applies to the next board"><option value="easy">Easy</option><option value="medium" selected>Normal</option><option value="hard">Hard</option></select></label><button type="button" id="fullscreen" title="Toggle full screen (F)">Full screen</button><button id="save-switch" class="brand"></button></div></header>
 <main>
